@@ -397,3 +397,166 @@ body{
     }
 
 }
+
+
+/* Búsqueda y filtros de mecánicas */
+.raid-tools{
+    margin:0 0 16px;
+    padding:14px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+}
+.raid-search-label{
+    display:block;
+    margin-bottom:8px;
+    color:#ccc;
+    font-size:12px;
+    font-weight:700;
+}
+.raid-search{
+    width:100%;
+    min-height:44px;
+    padding:0 13px;
+    border:1px solid var(--border-strong);
+    border-radius:10px;
+    outline:none;
+    background:#090708;
+    color:var(--text);
+    font:inherit;
+    font-size:14px;
+}
+.raid-search:focus{
+    border-color:var(--red);
+    box-shadow:0 0 0 2px rgba(215,25,32,.14);
+}
+.raid-filter-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    margin-top:11px;
+}
+.raid-filter{
+    min-height:34px;
+    padding:7px 11px;
+    border:1px solid var(--border);
+    border-radius:999px;
+    background:var(--surface-2);
+    color:#bbb;
+    font-size:12px;
+    cursor:pointer;
+}
+.raid-filter:hover,.raid-filter.active{
+    border-color:var(--red-dark);
+    background:#2a1013;
+    color:#fff;
+}
+.raid-list-info strong{
+    display:block;
+    margin-bottom:4px;
+    font-size:15px;
+}
+.raid-list-info small{
+    color:var(--muted);
+    font-size:12px;
+}
+.counter-note{
+    margin:0 0 12px;
+    color:#bbb;
+    font-size:13px;
+    line-height:1.55;
+}
+.counter-empty{
+    color:#aaa!important;
+    border-style:dashed!important;
+    background:transparent!important;
+}
+.raid-empty{
+    padding:22px 14px;
+    border:1px dashed var(--border-strong);
+    border-radius:12px;
+    color:var(--muted);
+    text-align:center;
+    font-size:13px;
+}
+
+/* RAID MASTER · registro personal de Card Abilities */
+.tracker-container{max-width:900px}
+.tracker-progress{margin:0 0 26px;padding:17px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.progress-copy{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.progress-copy div{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.progress-copy div strong{font-size:21px}
+.progress-copy span{color:var(--muted);font-size:13px}
+.progress-copy>strong{color:#e6a0a5;font-size:14px}
+.progress-track{height:8px;overflow:hidden;border-radius:99px;background:#2a171a}
+.progress-track span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#8f1117,#e34b55);transition:width .2s ease}
+.tracker-section{margin-top:8px}
+.owned-filter{display:flex;align-items:center;gap:8px;margin-top:13px;color:#c9c3c4;font-size:13px}
+.owned-filter input,.owned-toggle input{accent-color:#d71920;width:17px;height:17px}
+.ability-inventory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.inventory-card{min-width:0;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.inventory-card.is-owned{border-color:#6b3038;background:#160c0e}
+.inventory-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:9px}
+.inventory-identity{display:flex;align-items:center;gap:10px;min-width:0}
+.inventory-icon{width:40px;height:40px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:11px;background:#211115;border:1px solid var(--border);font-size:20px}
+.inventory-identity h3{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.inventory-meta{display:block;margin-top:4px;color:var(--muted);font-size:11px}
+.owned-toggle{display:flex;align-items:center;gap:5px;flex-shrink:0;color:#c9c3c4;font-size:11px;cursor:pointer}
+.inventory-description{min-height:54px;margin:12px 0;color:#c5bfc0;font-size:12px;line-height:1.5}
+.inventory-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tracker-field{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:11px}
+.tracker-field select{width:100%;min-width:0;height:36px;padding:0 8px;border:1px solid var(--border-strong);border-radius:8px;background:#090708;color:var(--text);font:inherit;font-size:12px}
+.tracker-actions{display:flex;gap:9px;margin-top:20px;flex-wrap:wrap}
+.tracker-button{min-height:42px;padding:0 14px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface);color:var(--text);font-size:13px;font-weight:600;cursor:pointer}
+.tracker-button.primary{background:#8f1117;border-color:#a82a32}
+.tracker-button:hover{filter:brightness(1.15)}
+.tracker-footnote{margin-top:14px;color:var(--muted);font-size:12px;line-height:1.55}
+.tracker-status{min-height:18px;margin-top:8px;color:#dca4a8;font-size:12px}
+.raid-empty{grid-column:1/-1;padding:20px;text-align:center;color:var(--muted)}
+@media(max-width:650px){.ability-inventory{grid-template-columns:1fr}.inventory-description{min-height:0}.tracker-container{padding-top:22px}.progress-copy div{gap:6px}.section-heading{align-items:flex-start}}
+
+.inventory-scaling{margin:-3px 0 12px;padding:9px 10px;border-left:2px solid #8f3941;border-radius:0 7px 7px 0;background:#10090b;color:#d6b4b7;font-size:11px;line-height:1.5}
+
+
+/* CONSTRUCTOR DE EQUIPOS PvE */
+.team-builder{margin-top:30px;padding-top:24px;border-top:1px solid var(--border)}
+.team-builder-panel{padding:15px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.team-name-row{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.team-name-row label,.team-picker-heading>strong{font-size:13px;font-weight:700;color:#ddd}
+.team-name-row input{width:100%;height:42px;padding:0 11px;border:1px solid var(--border-strong);border-radius:9px;background:#090708;color:var(--text);font:inherit;font-size:13px}
+.team-name-row input:focus{outline:1px solid var(--red)}
+.team-subheading,.team-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.team-subheading strong{font-size:13px}
+.team-subheading>span{color:var(--muted);font-size:11px}
+.selected-abilities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-height:40px}
+.team-placeholder{grid-column:1/-1;padding:13px;color:var(--muted);font-size:12px;text-align:center}
+.selected-ability{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0;padding:9px 10px;border:1px solid var(--border-strong);border-radius:9px;background:#1a0d10;font-size:12px}
+.selected-ability span{overflow-wrap:anywhere}
+.remove-selected{flex-shrink:0;width:25px;height:25px;border:0;border-radius:7px;background:#321217;color:#fff;font-size:18px;cursor:pointer}
+.team-picker-heading{margin:19px 0 9px}
+.team-owned-filter{margin:0;font-size:11px}
+.team-ability-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.team-ability-option{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;padding:10px;border:1px solid var(--border);border-radius:9px;background:#0d090a;color:var(--text);text-align:left;cursor:pointer}
+.team-ability-option strong{font-size:12px}
+.team-ability-option span{color:var(--muted);font-size:10px}
+.team-ability-option.selected{border-color:#a83a43;background:#251014}
+.team-ability-option:disabled{opacity:.42;cursor:not-allowed}
+.team-builder-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tracker-button:disabled{opacity:.45;cursor:not-allowed}
+.saved-teams-section,.team-comparison{margin-top:19px}
+.saved-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.saved-team-card{min-width:0;padding:12px;border:1px solid var(--border);border-radius:11px;background:var(--surface)}
+.saved-team-heading{display:flex;justify-content:space-between;gap:8px}
+.saved-team-heading strong{font-size:13px;overflow-wrap:anywhere}
+.saved-team-heading span{flex-shrink:0;color:var(--muted);font-size:10px}
+.saved-team-card>p{margin:9px 0;color:#bbb;font-size:11px;line-height:1.5}
+.saved-team-actions{display:flex;gap:6px;flex-wrap:wrap}
+.team-small-button{padding:6px 8px;border:1px solid var(--border-strong);border-radius:7px;background:#1a0d10;color:#ddd;font-size:10px;cursor:pointer}
+.team-small-button.danger{color:#e39a9f}
+.function-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.function-row{padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--surface)}
+.function-row strong,.function-row span{display:block}
+.function-row strong{margin-bottom:6px;font-size:11px}
+.function-row span{color:#c7bfc0;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.function-row .function-empty{color:#777}
+@media(max-width:600px){.selected-abilities,.team-ability-picker,.saved-teams,.function-summary{grid-template-columns:1fr}.team-builder-panel{padding:12px}.team-picker-heading{align-items:flex-start}}
