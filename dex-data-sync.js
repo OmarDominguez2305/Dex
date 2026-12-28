@@ -22,7 +22,7 @@ async function syncAll(){
  });
  if(abilityRows.length)await client.from("ability_inventory").upsert(abilityRows,{onConflict:"user_id,ability_key"});
  const teams=parse(KEYS.raidTeams,[]);
- if(Array.isArray(teams)&&teams.length)await client.from("raid_teams").upsert(teams.map(t=>({user_id:userId,name:t.name,abilities:t.abilities,created_at:t.createdAt||stamp(),updated_at:stamp()})),{onConflict:"user_id,name"});
+ if(Array.isArray(teams)){const removed=await client.from("raid_teams").delete().eq("user_id",userId);if(removed.error)throw removed.error;if(teams.length){const inserted=await client.from("raid_teams").insert(teams.map(t=>({user_id:userId,name:t.name,abilities:t.abilities,created_at:t.createdAt||stamp(),updated_at:stamp()})));if(inserted.error)throw inserted.error;}}
 }
 function schedule(){if(!ready)return;clearTimeout(timer);timer=setTimeout(()=>syncAll().catch(e=>console.error("DEX sync:",e)),900);}
 async function hydrate(user){
