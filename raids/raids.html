@@ -47,6 +47,39 @@
     <div id="abilityInventory" class="ability-inventory" aria-live="polite"></div>
   </section>
 
+
+  <section class="team-builder tracker-section" aria-labelledby="teamBuilderTitle">
+    <div class="section-heading">
+      <div><h2 id="teamBuilderTitle">Constructor de equipos PvE</h2><p>Combina exactamente 5 Card Abilities para tus raids.</p></div>
+      <span id="teamSelectionCount">0 / 5</span>
+    </div>
+    <div class="team-builder-panel">
+      <div class="team-name-row">
+        <label for="teamName">Nombre de la composición</label>
+        <input id="teamName" type="text" maxlength="32" placeholder="Ej. Daño + supervivencia">
+      </div>
+      <div class="team-selected-wrap">
+        <div class="team-subheading"><strong>Habilidades elegidas</strong><span>Selecciona 5 para guardar</span></div>
+        <div id="selectedAbilities" class="selected-abilities"><p class="team-placeholder">Aún no has seleccionado habilidades.</p></div>
+      </div>
+      <div class="team-picker-heading"><strong>Elegir habilidades</strong><label class="owned-filter team-owned-filter"><input id="teamOwnedOnly" type="checkbox"> Solo las que tengo</label></div>
+      <div id="teamAbilityPicker" class="team-ability-picker"></div>
+      <div class="team-builder-actions">
+        <button id="saveTeam" class="tracker-button primary" type="button" disabled>Guardar composición (0/5)</button>
+        <button id="clearTeam" class="tracker-button" type="button">Vaciar selección</button>
+      </div>
+      <p id="teamBuilderStatus" class="tracker-status" role="status" aria-live="polite"></p>
+    </div>
+    <div class="saved-teams-section">
+      <div class="team-subheading"><strong>Mis composiciones</strong><span id="savedTeamCount">0 guardadas</span></div>
+      <div id="savedTeams" class="saved-teams"><p class="team-placeholder">Todavía no has guardado equipos.</p></div>
+    </div>
+    <div class="team-comparison">
+      <div class="team-subheading"><strong>Resumen de funciones</strong><span>Sin puntuaciones ni ranking automático</span></div>
+      <div id="teamFunctionSummary" class="function-summary"><p class="team-placeholder">Selecciona o carga una composición para ver qué funciones cubre.</p></div>
+    </div>
+  </section>
+
   <section class="tracker-actions">
     <button id="exportTracker" class="tracker-button primary" type="button">Exportar registro</button>
     <button id="resetTracker" class="tracker-button" type="button">Limpiar registro</button>
