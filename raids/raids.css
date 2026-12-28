@@ -397,3 +397,85 @@ body{
     }
 
 }
+
+
+/* Búsqueda y filtros de mecánicas */
+.raid-tools{
+    margin:0 0 16px;
+    padding:14px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+}
+.raid-search-label{
+    display:block;
+    margin-bottom:8px;
+    color:#ccc;
+    font-size:12px;
+    font-weight:700;
+}
+.raid-search{
+    width:100%;
+    min-height:44px;
+    padding:0 13px;
+    border:1px solid var(--border-strong);
+    border-radius:10px;
+    outline:none;
+    background:#090708;
+    color:var(--text);
+    font:inherit;
+    font-size:14px;
+}
+.raid-search:focus{
+    border-color:var(--red);
+    box-shadow:0 0 0 2px rgba(215,25,32,.14);
+}
+.raid-filter-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    margin-top:11px;
+}
+.raid-filter{
+    min-height:34px;
+    padding:7px 11px;
+    border:1px solid var(--border);
+    border-radius:999px;
+    background:var(--surface-2);
+    color:#bbb;
+    font-size:12px;
+    cursor:pointer;
+}
+.raid-filter:hover,.raid-filter.active{
+    border-color:var(--red-dark);
+    background:#2a1013;
+    color:#fff;
+}
+.raid-list-info strong{
+    display:block;
+    margin-bottom:4px;
+    font-size:15px;
+}
+.raid-list-info small{
+    color:var(--muted);
+    font-size:12px;
+}
+.counter-note{
+    margin:0 0 12px;
+    color:#bbb;
+    font-size:13px;
+    line-height:1.55;
+}
+.counter-empty{
+    color:#aaa!important;
+    border-style:dashed!important;
+    background:transparent!important;
+}
+.raid-empty{
+    padding:22px 14px;
+    border:1px dashed var(--border-strong);
+    border-radius:12px;
+    color:var(--muted);
+    text-align:center;
+    font-size:13px;
+}
