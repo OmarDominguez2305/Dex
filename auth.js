@@ -10,6 +10,7 @@
   const logout=$("authLogout"), accountPanel=$("accountPanel"), formPanel=$("authFormPanel");
   let mode="login";
   function message(value,error){status.textContent=value||"";status.classList.toggle("error",!!error);status.classList.toggle("success",!error&&!!value);}
+  function finishLogin(){localStorage.setItem("dex.auth.lastSeen.v1",String(Date.now()));const next=new URLSearchParams(location.search).get("next");if(next&&next.startsWith("/")&&!next.startsWith("//"))location.replace(next);}
   function setMode(next){
     mode=next;const signup=mode==="signup";
     title.textContent=signup?"Crear cuenta":"Iniciar sesión";
@@ -35,11 +36,11 @@
       if(mode==="signup"){
         const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name:nameInput.value.trim()},emailRedirectTo:window.location.origin+window.location.pathname}});
         if(error)throw error;
-        message(data.session?"Cuenta creada. Ya tienes la sesión iniciada.":"Cuenta creada. Revisa tu correo para confirmar el registro.");
+        message(data.session?"Cuenta creada. Ya tienes la sesión iniciada.":"Cuenta creada. Revisa tu correo para confirmar el registro.");if(data.session)finishLogin();
       }else{
         const {error}=await client.auth.signInWithPassword({email,password});
         if(error)throw error;
-        message("Sesión iniciada correctamente.");
+        message("Sesión iniciada correctamente.");finishLogin();
       }
       await refreshSession();
     }catch(error){message(error.message||"No se pudo completar la operación.",true);}
