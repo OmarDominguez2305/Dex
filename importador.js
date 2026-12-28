@@ -76,78 +76,123 @@ async function getAllCards() {
     return cards;
 }
 
-async function resolveImages(cards) {
+function loadExistingImages(filePath) {
+    const previous = new Map();
 
-    const images = new Map();
+    if (!fs.existsSync(filePath)) return previous;
 
-    for (
-        let start = 0;
-        start < cards.length;
-        start += IMAGE_BATCH
-    ) {
+    try {
+        const source = fs.readFileSync(filePath, "utf8");
+        const start = source.indexOf("const cards = [");
+        const end = source.lastIndexOf("];");
+        if (start < 0 || end < 0) return previous;
 
-        const batch =
-            cards.slice(start, start + IMAGE_BATCH);
-
-        console.log(
-            `Imágenes: ${Math.min(
-                start + batch.length,
-                cards.length
-            )}/${cards.length}`
+        const json = source.slice(
+            start + "const cards = [".length,
+            end
         );
 
-        const items = batch.map(card => ({
-            kind: "card",
-            entity_id: card._id,
-            rendition: "poster"
-        }));
-
-        const data = await getJson(
-            IMAGE_API,
-            {
-                method: "POST",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify({
-                    items: items
-                })
-            }
-        );
-
-        for (const card of batch) {
-
-            const key =
-                `card:${card._id}`;
-
-            const result =
-                data.results?.[key];
-
-            if (
-                result &&
-                result.status === "ready" &&
-                result.url
-            ) {
-
-                images.set(
-                    card._id,
-                    result.url
-                );
-
-            } else {
-
-                images.set(
-                    card._id,
-                    ""
-                );
-
-                console.log(
-                    `Sin imagen: ${card.name}`
-                );
+        const oldCards = JSON.parse(`[${json}]`);
+        for (const card of oldCards) {
+            if (card.luviId && card.image) {
+                previous.set(card.luviId, card.image);
             }
         }
+    } catch (error) {
+        console.log("Aviso: no se pudieron leer las imágenes anteriores:", error.message);
+    }
+
+    return previous;
+}
+
+function isReady(result) {
+    return Boolean(result && result.status === "ready" && result.url);
+}
+
+async function resolveBatch(batch) {
+    const items = batch.map(card => ({
+        kind: "card",
+        entity_id: card._id,
+        rendition: "poster"
+    }));
+
+    const data = await getJson(IMAGE_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items })
+    });
+
+    return data.results || {};
+}
+
+async function resolveImages(cards, previousImages) {
+    const images = new Map(previousImages);
+    const unresolved = [];
+
+    for (let start = 0; start < cards.length; start += IMAGE_BATCH) {
+        const batch = cards.slice(start, start + IMAGE_BATCH);
+
+        console.log(
+            `Imágenes: ${Math.min(start + batch.length, cards.length)}/${cards.length}`
+        );
+
+        try {
+            const results = await resolveBatch(batch);
+
+            for (const card of batch) {
+                const result = results[`card:${card._id}`];
+
+                if (isReady(result)) {
+                    images.set(card._id, result.url);
+                } else {
+                    unresolved.push(card);
+                }
+            }
+        } catch (error) {
+            console.log(`Lote con error; se reintentará individualmente: ${error.message}`);
+            unresolved.push(...batch);
+        }
+    }
+
+    if (unresolved.length) {
+        console.log("");
+        console.log(`Reintentando ${unresolved.length} imágenes faltantes en grupos de 2...`);
+
+        const RETRY_BATCH = 2;
+
+        for (let start = 0; start < unresolved.length; start += RETRY_BATCH) {
+            const batch = unresolved.slice(start, start + RETRY_BATCH);
+
+            try {
+                const results = await resolveBatch(batch);
+
+                for (const card of batch) {
+                    const result = results[`card:${card._id}`];
+
+                    if (isReady(result)) {
+                        images.set(card._id, result.url);
+                    } else if (!images.has(card._id)) {
+                        images.set(card._id, "");
+                    }
+                }
+            } catch (error) {
+                console.log(`Reintento fallido para el grupo: ${error.message}`);
+                for (const card of batch) {
+                    if (!images.has(card._id)) images.set(card._id, "");
+                }
+            }
+
+            if (start + RETRY_BATCH < unresolved.length) {
+                await new Promise(resolve => setTimeout(resolve, 250));
+            }
+
+            const done = Math.min(start + batch.length, unresolved.length);
+            console.log(`Reintentos: ${done}/${unresolved.length}`);
+        }
+    }
+
+    for (const card of cards) {
+        if (!images.has(card._id)) images.set(card._id, "");
     }
 
     return images;
@@ -232,8 +277,18 @@ async function main() {
     console.log("");
     console.log("2. Obteniendo imágenes...");
 
+    const teamFolder =
+        path.join(process.cwd(), "team");
+
+    const output =
+        path.join(teamFolder, "cards.js");
+
+    const previousImages = loadExistingImages(output);
+
+    console.log(`Imágenes anteriores conservadas: ${previousImages.size}`);
+
     const images =
-        await resolveImages(cards);
+        await resolveImages(cards, previousImages);
 
     console.log("");
     console.log("3. Generando cards.js...");
@@ -241,18 +296,9 @@ async function main() {
     const content =
         createCardsFile(cards, images);
 
-    const teamFolder =
-        path.join(process.cwd(), "team");
-
     if (!fs.existsSync(teamFolder)) {
-        fs.mkdirSync(teamFolder);
+        fs.mkdirSync(teamFolder, { recursive: true });
     }
-
-    const output =
-        path.join(
-            teamFolder,
-            "cards.js"
-        );
 
     fs.writeFileSync(
         output,
