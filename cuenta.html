@@ -11,7 +11,7 @@
     <button id="dexMenuButton" class="logo-button" type="button" aria-label="Abrir menú de DEX"><img src="assets/dex-logo.png" alt="DEX"><span class="logo-arrow">⌄</span></button>
   </header>
   <main class="account-wrap"><section class="account-card">
-    <div class="account-mark">DEX</div>
+    <div class="account-mark">DEX · PERFIL</div>
     <div id="authFormPanel">
       <h1 id="authTitle">Iniciar sesión</h1><p id="authDescription">Accede a tu cuenta de DEX.</p>
       <form id="authForm">
@@ -22,9 +22,23 @@
       </form>
       <button id="authSwitch" class="account-switch" type="button">Crear una cuenta</button>
     </div>
-    <div id="accountPanel" hidden><h1>Tu cuenta</h1><p>Sesión iniciada como:</p><strong id="accountEmail"></strong><button id="authLogout" class="account-primary" type="button">Cerrar sesión</button></div>
+    <div id="accountPanel" hidden>
+      <div class="account-heading"><div><h1>Mi cuenta</h1><p>Tu progreso y tus datos en DEX.</p></div><span class="account-avatar">DEX</span></div>
+      <div class="profile-email"><span>Sesión iniciada como</span><strong id="accountEmail"></strong></div>
+      <div class="account-section-title"><h2>Resumen de tu cuenta</h2><span id="syncStatus" class="sync-pill">Consultando...</span></div>
+      <div class="account-stats">
+        <a class="account-stat" href="cartas/cartas.html"><span class="stat-icon">🃏</span><strong id="statCards">—</strong><span>Cartas registradas</span></a>
+        <a class="account-stat" href="cartas/cartas.html"><span class="stat-icon">♥</span><strong id="statFavorites">—</strong><span>Favoritos</span></a>
+        <a class="account-stat" href="habilidades.html"><span class="stat-icon">✦</span><strong id="statAbilities">—</strong><span>Habilidades obtenidas</span></a>
+        <a class="account-stat" href="raids/raids.html"><span class="stat-icon">⚔</span><strong id="statTeams">—</strong><span>Equipos de raid</span></a>
+      </div>
+      <div class="account-actions">
+        <button id="refreshAccount" class="account-switch" type="button">Actualizar resumen</button>
+        <button id="authLogout" class="account-primary" type="button">Cerrar sesión</button>
+      </div>
+    </div>
     <p id="authStatus" class="account-status" role="status" aria-live="polite"></p>
   </section></main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-client.js"></script><script src="auth.js"></script><script src="dex-menu.js"></script>
+  <script src="supabase-client.js"></script><script src="dex-data-sync.js"></script><script src="auth.js"></script><script src="dex-menu.js"></script>
 </body></html>
