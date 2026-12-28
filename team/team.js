@@ -338,6 +338,7 @@ function exportTeam(){
    button.disabled=false;
   }
  };
+ return o;
 }
 
 function printTeam(){
