@@ -16,7 +16,8 @@
         ["raids","⚔️","Raids","raids/raids.html"],
         ["team","👥","Team","team/team.html"],
         ["evolve","🔄","Evolve","evolve/evolve.html"],
-        ["ayuda","📖","Ayuda","ayuda/ayuda.html"]
+        ["ayuda","📖","Ayuda","ayuda/ayuda.html"],
+        ["cuenta","👤","Mi cuenta","cuenta.html"]
     ];
 
     const path = window.location.pathname.toLowerCase();
