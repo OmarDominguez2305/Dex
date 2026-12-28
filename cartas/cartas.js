@@ -30,6 +30,42 @@ const perPage = 20;
 let currentPage = 1;
 
 const FAVORITES_KEY = "dex-favorite-cards";
+const COLLECTION_KEY = "dex.card.collection.v1";
+let collection = {};
+try { collection = JSON.parse(localStorage.getItem(COLLECTION_KEY) || "{}") || {}; } catch (_) { collection = {}; }
+let activeCollectionCard = null;
+const collectionId = card => String(card.luviId || card.id || card.name || "");
+function saveCollectionLocal(){ localStorage.setItem(COLLECTION_KEY, JSON.stringify(collection)); }
+function collectionRecord(card){ return collection[collectionId(card)] || {owned:false,level:1,rank:"",notes:"",team_ids:[]}; }
+async function saveCardCollection(card){
+ const id=collectionId(card), record=collectionRecord(card);
+ record.owned=$("collectionOwned").checked;
+ record.level=Math.max(1,Number($("collectionLevel").value)||1);
+ record.rank=$("collectionRank").value.trim();
+ record.notes=$("collectionNotes").value.trim();
+ record.updatedAt=new Date().toISOString();
+ collection[id]=record; saveCollectionLocal();
+ const message=$("collectionStatus"); message.textContent="Guardado en este dispositivo.";
+ try {
+  const client=window.dexSupabase;
+  const {data,error}=await client.auth.getSession(); if(error)throw error;
+  if(!data.session)throw new Error("Inicia sesión para sincronizar.");
+  const {error:writeError}=await client.from("card_collection").upsert({user_id:data.session.user.id,luvi_id:id,owned:record.owned,level:record.level,rank:record.rank||null,team_ids:Array.isArray(record.team_ids)?record.team_ids:[],notes:record.notes||null,updated_at:record.updatedAt},{onConflict:"user_id,luvi_id"});
+  if(writeError)throw writeError;
+  message.textContent="Guardado y sincronizado con tu cuenta.";
+ } catch(error){ console.error("DEX collection:",error); message.textContent="Guardado localmente; no se pudo sincronizar: "+(error.message||"error"); }
+}
+async function loadCloudCollection(){
+ try{
+  const client=window.dexSupabase; const {data,error}=await client.auth.getSession(); if(error||!data.session)return;
+  const {data:rows,error:readError}=await client.from("card_collection").select("*").eq("user_id",data.session.user.id); if(readError)throw readError;
+  (rows||[]).forEach(row=>{const local=collection[row.luvi_id];const cloudTime=Date.parse(row.updated_at||0)||0;const localTime=Date.parse(local?.updatedAt||0)||0;if(!local||cloudTime>localTime)collection[row.luvi_id]={owned:!!row.owned,level:Number(row.level)||1,rank:row.rank||"",notes:row.notes||"",team_ids:row.team_ids||[],updatedAt:row.updated_at};});
+  saveCollectionLocal();
+  const localRows=Object.entries(collection).map(([id,v])=>({user_id:data.session.user.id,luvi_id:id,owned:!!v.owned,level:Number(v.level)||1,rank:v.rank||null,team_ids:v.team_ids||[],notes:v.notes||null,updated_at:v.updatedAt||new Date().toISOString()}));
+  if(localRows.length){const {error:writeError}=await client.from("card_collection").upsert(localRows,{onConflict:"user_id,luvi_id"});if(writeError)throw writeError;}
+ }catch(error){console.error("DEX collection sync:",error);}
+}
+loadCloudCollection();
 
 let favorites = new Set(
     JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]")
@@ -507,6 +543,15 @@ function createPreview(){
                 </p>
 
                 <div id="abilitiesList"></div>
+                <section class="collection-editor" style="margin-top:22px;padding:16px;border:1px solid #393939;border-radius:12px;background:#101010;color:#eee">
+                  <h3 style="margin:0 0 12px">Mi colección</h3>
+                  <label style="display:flex;gap:10px;align-items:center;margin:10px 0"><input id="collectionOwned" type="checkbox"> Tengo esta carta</label>
+                  <label style="display:block;margin:10px 0">Nivel<input id="collectionLevel" type="number" min="1" max="999" value="1" style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px"></label>
+                  <label style="display:block;margin:10px 0">Rango<input id="collectionRank" type="text" maxlength="30" placeholder="Ej. S, A, B..." style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px"></label>
+                  <label style="display:block;margin:10px 0">Notas<textarea id="collectionNotes" maxlength="500" rows="2" placeholder="Notas personales..." style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px"></textarea></label>
+                  <button id="saveCollection" type="button" style="padding:10px 16px;border:0;border-radius:8px;background:#7d303b;color:white;font-weight:700">Guardar carta</button>
+                  <small id="collectionStatus" style="display:block;margin-top:9px;color:#aaa" aria-live="polite"></small>
+                </section>
 
             </div>
 
@@ -580,6 +625,15 @@ function openPreview(card){
         isIconic(card)
     );
 
+
+    activeCollectionCard=card;
+    const saved=collectionRecord(card);
+    $("collectionOwned").checked=!!saved.owned;
+    $("collectionLevel").value=String(saved.level||1);
+    $("collectionRank").value=saved.rank||"";
+    $("collectionNotes").value=saved.notes||"";
+    $("collectionStatus").textContent=saved.updatedAt?"Registro cargado.":"Aún no has registrado esta carta.";
+    $("saveCollection").onclick=()=>saveCardCollection(activeCollectionCard);
 
     const list = $("abilitiesList");
 
