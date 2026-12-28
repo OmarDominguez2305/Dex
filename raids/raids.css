@@ -479,3 +479,38 @@ body{
     text-align:center;
     font-size:13px;
 }
+
+/* RAID MASTER · registro personal de Card Abilities */
+.tracker-container{max-width:900px}
+.tracker-progress{margin:0 0 26px;padding:17px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.progress-copy{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.progress-copy div{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.progress-copy div strong{font-size:21px}
+.progress-copy span{color:var(--muted);font-size:13px}
+.progress-copy>strong{color:#e6a0a5;font-size:14px}
+.progress-track{height:8px;overflow:hidden;border-radius:99px;background:#2a171a}
+.progress-track span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#8f1117,#e34b55);transition:width .2s ease}
+.tracker-section{margin-top:8px}
+.owned-filter{display:flex;align-items:center;gap:8px;margin-top:13px;color:#c9c3c4;font-size:13px}
+.owned-filter input,.owned-toggle input{accent-color:#d71920;width:17px;height:17px}
+.ability-inventory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.inventory-card{min-width:0;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.inventory-card.is-owned{border-color:#6b3038;background:#160c0e}
+.inventory-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:9px}
+.inventory-identity{display:flex;align-items:center;gap:10px;min-width:0}
+.inventory-icon{width:40px;height:40px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:11px;background:#211115;border:1px solid var(--border);font-size:20px}
+.inventory-identity h3{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.inventory-meta{display:block;margin-top:4px;color:var(--muted);font-size:11px}
+.owned-toggle{display:flex;align-items:center;gap:5px;flex-shrink:0;color:#c9c3c4;font-size:11px;cursor:pointer}
+.inventory-description{min-height:54px;margin:12px 0;color:#c5bfc0;font-size:12px;line-height:1.5}
+.inventory-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tracker-field{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:11px}
+.tracker-field select{width:100%;min-width:0;height:36px;padding:0 8px;border:1px solid var(--border-strong);border-radius:8px;background:#090708;color:var(--text);font:inherit;font-size:12px}
+.tracker-actions{display:flex;gap:9px;margin-top:20px;flex-wrap:wrap}
+.tracker-button{min-height:42px;padding:0 14px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface);color:var(--text);font-size:13px;font-weight:600;cursor:pointer}
+.tracker-button.primary{background:#8f1117;border-color:#a82a32}
+.tracker-button:hover{filter:brightness(1.15)}
+.tracker-footnote{margin-top:14px;color:var(--muted);font-size:12px;line-height:1.55}
+.tracker-status{min-height:18px;margin-top:8px;color:#dca4a8;font-size:12px}
+.raid-empty{grid-column:1/-1;padding:20px;text-align:center;color:var(--muted)}
+@media(max-width:650px){.ability-inventory{grid-template-columns:1fr}.inventory-description{min-height:0}.tracker-container{padding-top:22px}.progress-copy div{gap:6px}.section-heading{align-items:flex-start}}
