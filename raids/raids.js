@@ -171,6 +171,237 @@
     });
   }
 
+
+  // Constructor PvE: las etiquetas describen mecánicas, no asignan una puntuación.
+  const TEAM_STORAGE_KEY = "dex.raidMaster.teams.v1";
+  const teamPicker = document.getElementById("teamAbilityPicker");
+  const selectedAbilities = document.getElementById("selectedAbilities");
+  const teamSelectionCount = document.getElementById("teamSelectionCount");
+  const teamNameInput = document.getElementById("teamName");
+  const teamOwnedOnly = document.getElementById("teamOwnedOnly");
+  const saveTeamButton = document.getElementById("saveTeam");
+  const teamBuilderStatus = document.getElementById("teamBuilderStatus");
+  const savedTeamsContainer = document.getElementById("savedTeams");
+  const savedTeamCount = document.getElementById("savedTeamCount");
+  const teamFunctionSummary = document.getElementById("teamFunctionSummary");
+  const selectedTeam = [];
+  const functionLabels = [
+    ["Daño y mejora de daño", ["War Chant","Pieces in Play","Checkmate","Riposte","True Strike","From the Shadows","Phantom Rebound","Lingering Venom"]],
+    ["Supervivencia y defensa", ["Opening Guard","Last Stand","Guardian Angel","Shadowstep","Phantom Rebound","Provoke"]],
+    ["Curación", ["Mending Light","Remembrance","Bloodlust","Lingering Venom","Last Stand"]],
+    ["Control", ["Provoke","Mind Games","Blackmail","From the Shadows"]],
+    ["Anti-curación", ["Mortal Wound"]],
+    ["Precisión y evasión", ["True Strike","Shadowstep","From the Shadows"]]
+  ];
+
+  function loadTeams() {
+    try {
+      const value = JSON.parse(localStorage.getItem(TEAM_STORAGE_KEY) || "[]");
+      if (!Array.isArray(value)) return [];
+      return value.filter(team => team && typeof team.id === "string" && typeof team.name === "string" &&
+        Array.isArray(team.abilities) && team.abilities.length === 5 &&
+        team.abilities.every(name => abilities.some(item => item.name === name)));
+    } catch (error) { return []; }
+  }
+  let savedTeams = loadTeams();
+
+  function saveTeams() {
+    try {
+      localStorage.setItem(TEAM_STORAGE_KEY, JSON.stringify(savedTeams));
+      return true;
+    } catch (error) {
+      teamBuilderStatus.textContent = "No se pudieron guardar las composiciones. Revisa el almacenamiento del navegador.";
+      return false;
+    }
+  }
+
+  function abilityByName(name) { return abilities.find(item => item.name === name); }
+
+  function renderSelected() {
+    selectedAbilities.replaceChildren();
+    teamSelectionCount.textContent = selectedTeam.length + " / 5";
+    saveTeamButton.disabled = selectedTeam.length !== 5;
+    saveTeamButton.textContent = "Guardar composición (" + selectedTeam.length + "/5)";
+    if (!selectedTeam.length) {
+      const empty = document.createElement("p");
+      empty.className = "team-placeholder";
+      empty.textContent = "Aún no has seleccionado habilidades.";
+      selectedAbilities.appendChild(empty);
+      return;
+    }
+    selectedTeam.forEach((name, index) => {
+      const item = abilityByName(name);
+      const chip = document.createElement("div");
+      chip.className = "selected-ability";
+      const label = document.createElement("span");
+      label.textContent = (index + 1) + ". " + item.icon + " " + item.name;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "remove-selected";
+      remove.dataset.removeAbility = name;
+      remove.setAttribute("aria-label", "Quitar " + name);
+      remove.textContent = "×";
+      chip.append(label, remove);
+      selectedAbilities.appendChild(chip);
+    });
+  }
+
+  function renderTeamPicker() {
+    teamPicker.replaceChildren();
+    const list = abilities.filter(item => !teamOwnedOnly.checked || getRecord(item.name).owned);
+    if (!list.length) {
+      const empty = document.createElement("p");
+      empty.className = "team-placeholder";
+      empty.textContent = "No tienes habilidades registradas como obtenidas.";
+      teamPicker.appendChild(empty);
+      return;
+    }
+    list.forEach(item => {
+      const chosen = selectedTeam.includes(item.name);
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "team-ability-option" + (chosen ? " selected" : "");
+      card.disabled = !chosen && selectedTeam.length >= 5;
+      card.setAttribute("aria-pressed", String(chosen));
+      card.dataset.selectAbility = item.name;
+      const title = document.createElement("strong");
+      title.textContent = item.icon + " " + item.name;
+      const meta = document.createElement("span");
+      meta.textContent = item.role + " · " + item.type + (getRecord(item.name).owned ? " · La tienes" : "");
+      card.append(title, meta);
+      teamPicker.appendChild(card);
+    });
+  }
+
+  function renderFunctionSummary(names, target) {
+    target.replaceChildren();
+    if (!names || !names.length) {
+      const empty = document.createElement("p");
+      empty.className = "team-placeholder";
+      empty.textContent = "Selecciona o carga una composición para ver qué funciones cubre.";
+      target.appendChild(empty);
+      return;
+    }
+    functionLabels.forEach(([label, contributors]) => {
+      const matches = names.filter(name => contributors.includes(name));
+      const row = document.createElement("div");
+      row.className = "function-row";
+      const heading = document.createElement("strong");
+      heading.textContent = label;
+      const detail = document.createElement("span");
+      detail.textContent = matches.length ? matches.join(" · ") : "Sin cobertura directa";
+      if (!matches.length) detail.className = "function-empty";
+      row.append(heading, detail);
+      target.appendChild(row);
+    });
+  }
+
+  function renderSavedTeams() {
+    savedTeamsContainer.replaceChildren();
+    savedTeamCount.textContent = savedTeams.length + (savedTeams.length === 1 ? " guardada" : " guardadas");
+    if (!savedTeams.length) {
+      const empty = document.createElement("p");
+      empty.className = "team-placeholder";
+      empty.textContent = "Todavía no has guardado equipos.";
+      savedTeamsContainer.appendChild(empty);
+      return;
+    }
+    savedTeams.forEach(team => {
+      const card = document.createElement("article");
+      card.className = "saved-team-card";
+      const heading = document.createElement("div");
+      heading.className = "saved-team-heading";
+      const title = document.createElement("strong");
+      title.textContent = team.name;
+      const count = document.createElement("span");
+      count.textContent = "5 habilidades";
+      heading.append(title, count);
+      const names = document.createElement("p");
+      names.textContent = team.abilities.join(" · ");
+      const actions = document.createElement("div");
+      actions.className = "saved-team-actions";
+      [["Cargar","load"],["Comparar","compare"],["Eliminar","delete"]].forEach(([label, action]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "team-small-button" + (action === "delete" ? " danger" : "");
+        button.textContent = label;
+        button.dataset.teamAction = action;
+        button.dataset.teamId = team.id;
+        actions.appendChild(button);
+      });
+      card.append(heading, names, actions);
+      savedTeamsContainer.appendChild(card);
+    });
+  }
+
+  function renderTeamBuilder() {
+    renderSelected();
+    renderTeamPicker();
+    renderFunctionSummary(selectedTeam, teamFunctionSummary);
+    renderSavedTeams();
+  }
+
+  teamPicker.addEventListener("click", event => {
+    const button = event.target.closest("[data-select-ability]");
+    if (!button || button.disabled) return;
+    const name = button.dataset.selectAbility;
+    const index = selectedTeam.indexOf(name);
+    if (index >= 0) selectedTeam.splice(index, 1);
+    else if (selectedTeam.length < 5) selectedTeam.push(name);
+    renderTeamBuilder();
+  });
+
+  selectedAbilities.addEventListener("click", event => {
+    const button = event.target.closest("[data-remove-ability]");
+    if (!button) return;
+    const index = selectedTeam.indexOf(button.dataset.removeAbility);
+    if (index >= 0) selectedTeam.splice(index, 1);
+    renderTeamBuilder();
+  });
+
+  teamOwnedOnly.addEventListener("change", renderTeamPicker);
+  document.getElementById("clearTeam").addEventListener("click", () => {
+    selectedTeam.length = 0;
+    teamBuilderStatus.textContent = "Selección vaciada.";
+    renderTeamBuilder();
+  });
+
+  saveTeamButton.addEventListener("click", () => {
+    if (selectedTeam.length !== 5) return;
+    const name = teamNameInput.value.trim() || "Composición " + (savedTeams.length + 1);
+    savedTeams.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+      name: name.slice(0, 32),
+      abilities: selectedTeam.slice()
+    });
+    if (!saveTeams()) { savedTeams.pop(); return; }
+    teamBuilderStatus.textContent = "Composición guardada.";
+    teamNameInput.value = "";
+    renderSavedTeams();
+  });
+
+  savedTeamsContainer.addEventListener("click", event => {
+    const button = event.target.closest("[data-team-action]");
+    if (!button) return;
+    const team = savedTeams.find(item => item.id === button.dataset.teamId);
+    if (!team) return;
+    if (button.dataset.teamAction === "load") {
+      selectedTeam.splice(0, selectedTeam.length, ...team.abilities);
+      teamNameInput.value = team.name;
+      teamBuilderStatus.textContent = "Composición cargada. Puedes modificarla y guardarla como otra.";
+      renderTeamBuilder();
+    } else if (button.dataset.teamAction === "compare") {
+      renderFunctionSummary(team.abilities, teamFunctionSummary);
+      teamBuilderStatus.textContent = "Mostrando las funciones de " + team.name + ".";
+    } else if (button.dataset.teamAction === "delete") {
+      savedTeams = savedTeams.filter(item => item.id !== team.id);
+      if (saveTeams()) {
+        teamBuilderStatus.textContent = "Composición eliminada.";
+        renderSavedTeams();
+      }
+    }
+  });
+
   roleButtons.forEach(button => button.addEventListener("click", () => {
     activeRole = button.dataset.role || "all";
     roleButtons.forEach(item => {
@@ -218,4 +449,5 @@
 
   updateProgress();
   render();
+  renderTeamBuilder();
 })();
