@@ -42,13 +42,35 @@ function renderCards(){
  if(!f.length)cardsGrid.innerHTML='<div class="empty-team">No se encontraron cartas.</div>';
 }
 
+function setCardImage(container,c){
+ const url=typeof c.image==="string"?c.image.trim():"";
+ if(!url){
+  const placeholder=document.createElement("div");
+  placeholder.className="image-placeholder";
+  placeholder.textContent="Imagen no disponible";
+  container.append(placeholder);
+  return;
+ }
+ const img=document.createElement("img");
+ img.src=url;
+ img.alt=c.name||"Carta";
+ img.loading="lazy";
+ img.decoding="async";
+ img.onerror=()=>{
+  const placeholder=document.createElement("div");
+  placeholder.className="image-placeholder";
+  placeholder.textContent="Imagen no disponible";
+  container.replaceChildren(placeholder);
+ };
+ container.append(img);
+}
+
 function createCard(c){
  let a=document.createElement("article");a.className="card";
  let selected=state.selected.some(x=>getCardKey(x)==getCardKey(c));
  if(selected)a.classList.add("selected");
  let im=document.createElement("div");im.className="card-image";
- if(c.image){let x=document.createElement("img");x.src=c.image;x.alt=c.name||"Carta";x.loading="lazy";im.append(x)}
- else im.innerHTML='<div class="image-placeholder">Sin imagen</div>';
+ setCardImage(im,c);
  let co=document.createElement("div");co.className="card-content";
  let n=document.createElement("div");n.className="card-name";n.textContent=c.name||"Sin nombre";
  let t=document.createElement("div");t.className="card-tags";
@@ -83,8 +105,7 @@ function renderTeam(){
  state.selected.forEach(c=>{
   let a=document.createElement("article");a.className="team-card";
   let im=document.createElement("div");im.className="team-card-image";
-  if(c.image){let x=document.createElement("img");x.src=c.image;x.alt=c.name||"Carta";im.append(x)}
-  else im.innerHTML='<div class="image-placeholder">Sin imagen</div>';
+  setCardImage(im,c);
   let n=document.createElement("div");n.className="team-card-name";n.textContent=c.name||"Sin nombre";
   let b=document.createElement("button");b.className="remove-team";b.textContent="×";b.type="button";
   b.onclick=e=>{e.stopPropagation();toggleCard(c)};
@@ -272,6 +293,20 @@ function exportTeam(){
  `;
 
  document.body.append(o);
+
+ o.querySelectorAll("#dex-export-card img").forEach(img=>{
+  img.loading="lazy";
+  img.onerror=()=>{
+   const fallback=document.createElement("div");
+   fallback.textContent="Imagen no disponible";
+   Object.assign(fallback.style,{
+    minHeight:"120px",display:"flex",alignItems:"center",
+    justifyContent:"center",color:"#888",font:"12px Arial",
+    background:"#111",textAlign:"center"
+   });
+   img.replaceWith(fallback);
+  };
+ });
 
  $("closeExport").onclick=()=>o.remove();
 
