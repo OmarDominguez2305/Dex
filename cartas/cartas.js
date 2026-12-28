@@ -59,6 +59,32 @@ async function saveCardCollection(card){
   message.textContent="Guardado y sincronizado con tu cuenta.";
  } catch(error){ console.error("DEX collection:",error); message.textContent="Guardado localmente; no se pudo sincronizar: "+(error.message||"error"); }
 }
+async function loadCollectionHistory(card){
+ const target=$("collectionHistory");
+ if(!target)return;
+ target.replaceChildren();
+ const client=window.dexSupabase;
+ if(!client){target.textContent="Inicia sesión para consultar el historial.";return;}
+ try{
+  const {data:sessionData,error:sessionError}=await client.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!sessionData.session){target.textContent="Inicia sesión para consultar el historial.";return;}
+  const {data:rows,error}=await client.from("collection_history").select("old_level,new_level,old_rank,new_rank,changed_at").eq("user_id",sessionData.session.user.id).eq("luvi_id",collectionId(card)).order("changed_at",{ascending:false}).limit(8);
+  if(error)throw error;
+  if(!rows||!rows.length){target.textContent="Todavía no hay cambios registrados.";return;}
+  rows.forEach(row=>{
+   const item=document.createElement("div");
+   item.style.cssText="padding:8px 0;border-top:1px solid #333;font-size:13px;color:#ddd";
+   const date=document.createElement("small");
+   date.style.cssText="display:block;color:#999;margin-bottom:3px";
+   date.textContent=row.changed_at?new Date(row.changed_at).toLocaleString("es-MX"):"Fecha no disponible";
+   const detail=document.createElement("span");
+   detail.textContent="Nivel "+(row.old_level??"—")+" -> "+(row.new_level??"—")+" · Rango "+(row.old_rank||"—")+" -> "+(row.new_rank||"—");
+   item.append(date,detail);
+   target.appendChild(item);
+  });
+ }catch(error){console.error("DEX history:",error);target.textContent="No se pudo cargar el historial: "+(error.message||"error");}
+}
 async function loadCloudCollection(){
  try{
   const client=window.dexSupabase; const {data,error}=await client.auth.getSession(); if(error||!data.session)return;
@@ -555,6 +581,10 @@ function createPreview(){
                   <label style="display:block;margin:10px 0">Notas<textarea id="collectionNotes" maxlength="500" rows="2" placeholder="Notas personales..." style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px"></textarea></label>
                   <button id="saveCollection" type="button" style="padding:10px 16px;border:0;border-radius:8px;background:#7d303b;color:white;font-weight:700">Guardar carta</button>
                   <small id="collectionStatus" style="display:block;margin-top:9px;color:#aaa" aria-live="polite"></small>
+                  <div style="margin-top:18px">
+                    <h4 style="margin:0 0 8px;color:#eee">Historial de progreso</h4>
+                    <div id="collectionHistory" style="max-height:180px;overflow:auto;color:#aaa">Cargando historial…</div>
+                  </div>
                 </section>
 
             </div>
@@ -637,7 +667,11 @@ function openPreview(card){
     $("collectionRank").value=saved.rank||"";
     $("collectionNotes").value=saved.notes||"";
     $("collectionStatus").textContent=saved.updatedAt?"Registro cargado.":"Aún no has registrado esta carta.";
-    $("saveCollection").onclick=()=>saveCardCollection(activeCollectionCard);
+    loadCollectionHistory(card);
+    $("saveCollection").onclick=async()=>{
+      await saveCardCollection(activeCollectionCard);
+      await loadCollectionHistory(activeCollectionCard);
+    };
 
     const list = $("abilitiesList");
 
