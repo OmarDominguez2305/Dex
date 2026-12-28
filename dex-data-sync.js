@@ -2,8 +2,29 @@
 "use strict";
 const client=window.dexSupabase;
 if(!client)return;
-const KEYS={favorites:"dex-favorite-cards",abilities:"dex.abilities.owned.v1",raidAbilities:"dex.raidMaster.cardAbilities.v1",raidTeams:"dex.raidMaster.teams.v1"};
+const KEYS={favorites:"dex-favorite-cards",abilities:"dex.abilities.owned.v1",raidAbilities:"dex.raidMaster.cardAbilities.v1",raidTeams:"dex.raidMaster.teams.v1",collection:"dex.card.collection.v1"};
+const OWNER_KEY="dex.sync.owner.v1";
 let ready=false,timer=null,userId=null,syncing=false,syncQueued=false;
+function switchLocalAccount(nextUserId){
+ const previous=localStorage.getItem(OWNER_KEY);
+ if(previous===nextUserId)return;
+ const keys=Object.values(KEYS);
+ if(previous){
+  keys.forEach(key=>{
+   const value=localStorage.getItem(key);
+   const snapshot="dex.userdata."+encodeURIComponent(previous)+"."+key;
+   if(value!==null)localStorage.setItem(snapshot,value);
+   else localStorage.removeItem(snapshot);
+  });
+ }
+ keys.forEach(key=>{
+  const snapshot="dex.userdata."+encodeURIComponent(nextUserId)+"."+key;
+  const saved=localStorage.getItem(snapshot);
+  if(saved!==null)localStorage.setItem(key,saved);
+  else localStorage.removeItem(key);
+ });
+ localStorage.setItem(OWNER_KEY,nextUserId);
+}
 const parse=(key,fallback)=>{try{const value=JSON.parse(localStorage.getItem(key)||"");return value??fallback}catch(e){return fallback}};
 const stamp=()=>new Date().toISOString();
 const asObject=value=>value&&typeof value==="object"&&!Array.isArray(value)?value:{};
@@ -53,6 +74,7 @@ async function syncAll(){
 function schedule(){if(!ready)return;clearTimeout(timer);timer=setTimeout(()=>syncAll().catch(e=>console.error("DEX sync:",e)),900);}
 async function hydrate(user){
  ready=false;userId=user.id;
+ switchLocalAccount(user.id);
  const [f,a,t]=await Promise.all([
   client.from("card_favorites").select("luvi_id").eq("user_id",userId),
   client.from("ability_inventory").select("*").eq("user_id",userId),
