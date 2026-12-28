@@ -516,3 +516,47 @@ body{
 @media(max-width:650px){.ability-inventory{grid-template-columns:1fr}.inventory-description{min-height:0}.tracker-container{padding-top:22px}.progress-copy div{gap:6px}.section-heading{align-items:flex-start}}
 
 .inventory-scaling{margin:-3px 0 12px;padding:9px 10px;border-left:2px solid #8f3941;border-radius:0 7px 7px 0;background:#10090b;color:#d6b4b7;font-size:11px;line-height:1.5}
+
+
+/* CONSTRUCTOR DE EQUIPOS PvE */
+.team-builder{margin-top:30px;padding-top:24px;border-top:1px solid var(--border)}
+.team-builder-panel{padding:15px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.team-name-row{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.team-name-row label,.team-picker-heading>strong{font-size:13px;font-weight:700;color:#ddd}
+.team-name-row input{width:100%;height:42px;padding:0 11px;border:1px solid var(--border-strong);border-radius:9px;background:#090708;color:var(--text);font:inherit;font-size:13px}
+.team-name-row input:focus{outline:1px solid var(--red)}
+.team-subheading,.team-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.team-subheading strong{font-size:13px}
+.team-subheading>span{color:var(--muted);font-size:11px}
+.selected-abilities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-height:40px}
+.team-placeholder{grid-column:1/-1;padding:13px;color:var(--muted);font-size:12px;text-align:center}
+.selected-ability{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0;padding:9px 10px;border:1px solid var(--border-strong);border-radius:9px;background:#1a0d10;font-size:12px}
+.selected-ability span{overflow-wrap:anywhere}
+.remove-selected{flex-shrink:0;width:25px;height:25px;border:0;border-radius:7px;background:#321217;color:#fff;font-size:18px;cursor:pointer}
+.team-picker-heading{margin:19px 0 9px}
+.team-owned-filter{margin:0;font-size:11px}
+.team-ability-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.team-ability-option{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;padding:10px;border:1px solid var(--border);border-radius:9px;background:#0d090a;color:var(--text);text-align:left;cursor:pointer}
+.team-ability-option strong{font-size:12px}
+.team-ability-option span{color:var(--muted);font-size:10px}
+.team-ability-option.selected{border-color:#a83a43;background:#251014}
+.team-ability-option:disabled{opacity:.42;cursor:not-allowed}
+.team-builder-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tracker-button:disabled{opacity:.45;cursor:not-allowed}
+.saved-teams-section,.team-comparison{margin-top:19px}
+.saved-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.saved-team-card{min-width:0;padding:12px;border:1px solid var(--border);border-radius:11px;background:var(--surface)}
+.saved-team-heading{display:flex;justify-content:space-between;gap:8px}
+.saved-team-heading strong{font-size:13px;overflow-wrap:anywhere}
+.saved-team-heading span{flex-shrink:0;color:var(--muted);font-size:10px}
+.saved-team-card>p{margin:9px 0;color:#bbb;font-size:11px;line-height:1.5}
+.saved-team-actions{display:flex;gap:6px;flex-wrap:wrap}
+.team-small-button{padding:6px 8px;border:1px solid var(--border-strong);border-radius:7px;background:#1a0d10;color:#ddd;font-size:10px;cursor:pointer}
+.team-small-button.danger{color:#e39a9f}
+.function-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.function-row{padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--surface)}
+.function-row strong,.function-row span{display:block}
+.function-row strong{margin-bottom:6px;font-size:11px}
+.function-row span{color:#c7bfc0;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.function-row .function-empty{color:#777}
+@media(max-width:600px){.selected-abilities,.team-ability-picker,.saved-teams,.function-summary{grid-template-columns:1fr}.team-builder-panel{padding:12px}.team-picker-heading{align-items:flex-start}}
