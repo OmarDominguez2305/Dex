@@ -50,7 +50,7 @@ async function hydrate(user){
  localStorage.setItem(KEYS.abilities,JSON.stringify(localAbilities));
  localStorage.setItem(KEYS.raidAbilities,JSON.stringify(localRaid));
  const localTeams=parse(KEYS.raidTeams,[]);
- const teamMap=new Map(localTeams.map(x=>[x.id||x.name,x]));
+ const teamMap=new Map(localTeams.map(x=>[x.name,x]));
  (t.data||[]).forEach(row=>teamMap.set(row.name,{id:row.name,name:row.name,abilities:row.abilities,createdAt:row.created_at}));
  localStorage.setItem(KEYS.raidTeams,JSON.stringify([...teamMap.values()]));
  ready=true;
