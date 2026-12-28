@@ -78,7 +78,19 @@
         </div>
 
 
-        <div class="raid-list" id="raidAbilities"></div>
+        <div class="raid-tools" aria-label="Buscar mecánicas">
+            <label class="raid-search-label" for="raidSearch">Buscar habilidad o efecto</label>
+            <input id="raidSearch" class="raid-search" type="search" placeholder="Ej. curación, evasión, stun..." autocomplete="off">
+            <div class="raid-filter-row" role="group" aria-label="Filtrar por tipo">
+                <button type="button" class="raid-filter active" data-filter="all" aria-pressed="true">Todas</button>
+                <button type="button" class="raid-filter" data-filter="Defensa" aria-pressed="false">Defensa</button>
+                <button type="button" class="raid-filter" data-filter="Ataque" aria-pressed="false">Ataque</button>
+                <button type="button" class="raid-filter" data-filter="Control" aria-pressed="false">Control</button>
+                <button type="button" class="raid-filter" data-filter="Supervivencia" aria-pressed="false">Supervivencia</button>
+            </div>
+        </div>
+
+        <div class="raid-list" id="raidAbilities" aria-live="polite"></div>
 
     </section>
 
