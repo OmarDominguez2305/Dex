@@ -38,7 +38,7 @@ const collectionId = card => String(card.luviId || card.id || card.name || "");
 function saveCollectionLocal(){ localStorage.setItem(COLLECTION_KEY, JSON.stringify(collection)); }
 function collectionRecord(card){ return collection[collectionId(card)] || {owned:false,level:1,rank:"",notes:"",team_ids:[]}; }
 async function saveCardCollection(card){
- const id=collectionId(card), record=collectionRecord(card);
+ const id=collectionId(card), previous=collectionRecord(card), record={...previous};
  record.owned=$("collectionOwned").checked;
  record.level=Math.max(1,Number($("collectionLevel").value)||1);
  record.rank=$("collectionRank").value.trim();
@@ -52,6 +52,10 @@ async function saveCardCollection(card){
   if(!data.session)throw new Error("Inicia sesión para sincronizar.");
   const {error:writeError}=await client.from("card_collection").upsert({user_id:data.session.user.id,luvi_id:id,owned:record.owned,level:record.level,rank:record.rank||null,team_ids:Array.isArray(record.team_ids)?record.team_ids:[],notes:record.notes||null,updated_at:record.updatedAt},{onConflict:"user_id,luvi_id"});
   if(writeError)throw writeError;
+  if(previous.updatedAt&&(Number(previous.level)!==record.level||String(previous.rank||"")!==record.rank)){
+   const {error:historyError}=await client.from("collection_history").insert({user_id:data.session.user.id,luvi_id:id,old_level:Number(previous.level)||1,new_level:record.level,old_rank:previous.rank||null,new_rank:record.rank||null});
+   if(historyError)console.warn("DEX history:",historyError);
+  }
   message.textContent="Guardado y sincronizado con tu cuenta.";
  } catch(error){ console.error("DEX collection:",error); message.textContent="Guardado localmente; no se pudo sincronizar: "+(error.message||"error"); }
 }
