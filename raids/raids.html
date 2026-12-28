@@ -3,177 +3,91 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-
 <meta name="theme-color" content="#080808">
-
-<title>Dex - Raids</title>
-
+<title>DEX - Raid Master</title>
 <link rel="stylesheet" href="raids.css">
 <link rel="stylesheet" href="../dex-menu.css">
-
 </head>
-
 <body>
-
 <header class="top-bar">
-
-    <button
-        id="backButton"
-        class="back-button"
-        type="button"
-        aria-label="Volver a Inicio"
-    >
-        ←
-    </button>
-
-    <button
-        id="dexMenuButton"
-        class="logo-button"
-        type="button"
-        aria-label="Abrir menú de Dex"
-    >
-        <img src="../assets/dex-logo.png" alt="Dex">
-        <span class="logo-arrow">⌄</span>
-    </button>
-
+  <button id="backButton" class="back-button" type="button" aria-label="Volver a Inicio">←</button>
+  <button id="dexMenuButton" class="logo-button" type="button" aria-label="Abrir menú de Dex">
+    <img src="../assets/dex-logo.png" alt="Dex"><span class="logo-arrow">⌄</span>
+  </button>
 </header>
+<main class="container tracker-container">
+  <section class="page-header">
+    <div class="page-header-icon">⚔️</div>
+    <div><h1>Raid Master</h1><p>Tu registro personal de Card Abilities.</p></div>
+  </section>
+
+  <section class="tracker-progress" aria-label="Progreso de habilidades">
+    <div class="progress-copy"><div><strong id="ownedCount">0 / 19</strong><span>habilidades obtenidas</span></div><strong id="progressPercent">0%</strong></div>
+    <div class="progress-track"><span id="progressBar"></span></div>
+  </section>
+
+  <section class="tracker-section">
+    <div class="section-heading">
+      <div><h2>Inventario de habilidades</h2><p>Registra cuáles tienes y su Awakening actual.</p></div>
+      <span id="visibleCount">19 habilidades</span>
+    </div>
+    <div class="raid-tools">
+      <label class="raid-search-label" for="abilitySearch">Buscar habilidad</label>
+      <input id="abilitySearch" class="raid-search" type="search" placeholder="Nombre, efecto o rol..." autocomplete="off">
+      <div class="raid-filter-row" role="group" aria-label="Filtrar por rol">
+        <button type="button" class="raid-filter active" data-role="all" aria-pressed="true">Todas</button>
+        <button type="button" class="raid-filter" data-role="Frontline" aria-pressed="false">Frontline</button>
+        <button type="button" class="raid-filter" data-role="Support" aria-pressed="false">Support</button>
+        <button type="button" class="raid-filter" data-role="Mastermind" aria-pressed="false">Mastermind</button>
+        <button type="button" class="raid-filter" data-role="Duelist" aria-pressed="false">Duelist</button>
+        <button type="button" class="raid-filter" data-role="Phantom" aria-pressed="false">Phantom</button>
+      </div>
+      <label class="owned-filter"><input id="ownedOnly" type="checkbox"> Mostrar solo las que tengo</label>
+    </div>
+    <div id="abilityInventory" class="ability-inventory" aria-live="polite"></div>
+  </section>
 
 
-<main class="container">
+  <section class="team-builder tracker-section" aria-labelledby="teamBuilderTitle">
+    <div class="section-heading">
+      <div><h2 id="teamBuilderTitle">Constructor de equipos PvE</h2><p>Combina exactamente 5 Card Abilities para tus raids.</p></div>
+      <span id="teamSelectionCount">0 / 5</span>
+    </div>
+    <div class="team-builder-panel">
+      <div class="team-name-row">
+        <label for="teamName">Nombre de la composición</label>
+        <input id="teamName" type="text" maxlength="32" placeholder="Ej. Daño + supervivencia">
+      </div>
+      <div class="team-selected-wrap">
+        <div class="team-subheading"><strong>Habilidades elegidas</strong><span>Selecciona 5 para guardar</span></div>
+        <div id="selectedAbilities" class="selected-abilities"><p class="team-placeholder">Aún no has seleccionado habilidades.</p></div>
+      </div>
+      <div class="team-picker-heading"><strong>Elegir habilidades</strong><label class="owned-filter team-owned-filter"><input id="teamOwnedOnly" type="checkbox"> Solo las que tengo</label></div>
+      <div id="teamAbilityPicker" class="team-ability-picker"></div>
+      <div class="team-builder-actions">
+        <button id="saveTeam" class="tracker-button primary" type="button" disabled>Guardar composición (0/5)</button>
+        <button id="clearTeam" class="tracker-button" type="button">Vaciar selección</button>
+      </div>
+      <p id="teamBuilderStatus" class="tracker-status" role="status" aria-live="polite"></p>
+    </div>
+    <div class="saved-teams-section">
+      <div class="team-subheading"><strong>Mis composiciones</strong><span id="savedTeamCount">0 guardadas</span></div>
+      <div id="savedTeams" class="saved-teams"><p class="team-placeholder">Todavía no has guardado equipos.</p></div>
+    </div>
+    <div class="team-comparison">
+      <div class="team-subheading"><strong>Resumen de funciones</strong><span>Sin puntuaciones ni ranking automático</span></div>
+      <div id="teamFunctionSummary" class="function-summary"><p class="team-placeholder">Selecciona o carga una composición para ver qué funciones cubre.</p></div>
+    </div>
+  </section>
 
-    <!-- ENCABEZADO -->
-
-    <section class="page-header">
-
-        <div class="page-header-icon">
-            ⚔️
-        </div>
-
-        <div>
-            <h1>Raids</h1>
-
-            <p>
-                Consulta las habilidades y mecánicas de los jefes.
-            </p>
-        </div>
-
-    </section>
-
-
-    <!-- LISTA DE HABILIDADES -->
-
-    <section id="raidListView" class="raid-list-view">
-
-        <div class="section-heading">
-
-            <div>
-                <h2>Habilidades de Jefes</h2>
-                <p>Selecciona una habilidad para consultar sus efectos.</p>
-            </div>
-
-            <span id="abilityCount">
-                7 habilidades
-            </span>
-
-        </div>
-
-
-        <div class="raid-list" id="raidAbilities"></div>
-
-    </section>
-
-
-    <!-- DETALLE -->
-
-    <section
-        id="raidDetailView"
-        class="raid-detail-view"
-        aria-live="polite"
-    >
-
-        <button
-            id="detailBack"
-            class="inner-back"
-            type="button"
-        >
-            ← Habilidades de Raids
-        </button>
-
-
-        <article class="raid-detail-card">
-
-            <div class="detail-role">
-                <span>⚔️</span>
-                RAID
-            </div>
-
-
-            <div class="raid-detail-head">
-
-                <div
-                    id="detailIcon"
-                    class="raid-detail-icon"
-                >
-                    ⚔️
-                </div>
-
-                <div>
-
-                    <h2 id="detailName">
-                        Habilidad
-                    </h2>
-
-                    <span class="detail-type">
-                        Mecánica de Boss
-                    </span>
-
-                </div>
-
-            </div>
-
-
-            <div class="description-box">
-
-                <h3>Descripción</h3>
-
-                <p id="detailDescription"></p>
-
-            </div>
-
-
-            <div class="effect-box">
-
-                <div class="effect-label">
-                    ⚠️ Efecto
-                </div>
-
-                <p id="detailEffect"></p>
-
-            </div>
-
-
-            <div class="counters-section">
-
-                <div class="scaling-title">
-                    💡 Habilidades útiles
-                </div>
-
-                <div
-                    id="detailCounters"
-                    class="counter-list"
-                ></div>
-
-            </div>
-
-        </article>
-
-    </section>
-
+  <section class="tracker-actions">
+    <button id="exportTracker" class="tracker-button primary" type="button">Exportar registro</button>
+    <button id="resetTracker" class="tracker-button" type="button">Limpiar registro</button>
+  </section>
+  <p class="tracker-footnote">Los datos se guardan en este navegador y dispositivo. Los valores de las habilidades se consultan en la sección Habilidades; este registro no modifica sus estadísticas.</p>
+  <p id="trackerStatus" class="tracker-status" role="status" aria-live="polite"></p>
 </main>
-
-
 <script src="raids.js"></script>
 <script src="../dex-menu.js"></script>
-
 </body>
 </html>
