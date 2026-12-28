@@ -862,3 +862,5 @@ button{
     }
 
 }
+
+.owned-ability-panel{margin-top:22px;padding:18px;border:1px solid var(--border);border-radius:15px;background:#0e090a}.owned-ability-panel h3{font-size:17px}.owned-ability-panel p{margin:5px 0 14px;color:var(--muted);font-size:13px}.owned-ability-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.owned-ability-fields label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px}.owned-ability-fields select,.owned-ability-fields input{min-height:40px;padding:8px;border:1px solid var(--border-strong);border-radius:8px;background:#171012;color:var(--text)}.owned-ability-fields input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--red)}.owned-status{display:block;margin-top:10px;color:#9bc99f}@media(max-width:480px){.owned-ability-fields{grid-template-columns:1fr 1fr}}
