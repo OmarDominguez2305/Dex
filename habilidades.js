@@ -147,3 +147,25 @@
     navigate();
 
 })();
+
+/* Registro personal por habilidad y elemento */
+(function(){
+ const KEY="dex.abilities.owned.v1";
+ let records={};
+ try{records=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){records={};}
+ const elements=[...new Set((typeof cards!=="undefined"&&Array.isArray(cards)?cards:[]).map(c=>String(c.element||"").trim()).filter(Boolean))].sort();
+ if(!elements.length) elements.push("Normal","Ground","Grass","Water","Ice","Air","Fire","Electric","Dark","Light");
+ document.querySelectorAll(".ability-detail").forEach(detail=>{
+  const name=detail.querySelector("h2")?.textContent.trim();
+  if(!name)return;
+  const panel=document.createElement("section");panel.className="owned-ability-panel";
+  panel.innerHTML='<h3>Mi habilidad</h3><p>Registra cada variante elemental por separado.</p><div class="owned-ability-fields"><label>Elemento<select class="owned-element"></select></label><label>La tengo<input class="owned-check" type="checkbox"></label><label>Rareza<select class="owned-rarity"><option>Común</option><option>Raro</option><option>Épico</option><option>Legendario</option><option>Mítico</option></select></label><label>Despertar<select class="owned-awakening"><option>A0</option><option>A1</option><option>A2</option><option>A3</option><option>A4</option><option>A5</option></select></label></div><small class="owned-status" aria-live="polite"></small>';
+  const el=panel.querySelector(".owned-element");
+  elements.forEach(value=>{const o=document.createElement("option");o.value=value;o.textContent=value;el.append(o);});
+  const check=panel.querySelector(".owned-check"),rarity=panel.querySelector(".owned-rarity"),awakening=panel.querySelector(".owned-awakening"),status=panel.querySelector(".owned-status");
+  function key(){return name+"::"+el.value;}
+  function load(){const r=records[key()]||{};check.checked=!!r.owned;rarity.value=r.rarity||"Mítico";awakening.value=r.awakening||"A0";}
+  function save(){records[key()]={owned:check.checked,rarity:rarity.value,awakening:awakening.value,updatedAt:new Date().toISOString()};localStorage.setItem(KEY,JSON.stringify(records));status.textContent="Guardado: "+name+" · "+el.value;}
+  el.addEventListener("change",load);[check,rarity,awakening].forEach(x=>x.addEventListener("change",save));load();detail.append(panel);
+ });
+})();
