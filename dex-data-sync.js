@@ -41,10 +41,10 @@ async function hydrate(user){
  (a.data||[]).forEach(row=>{
   if(row.ability_key.includes("::")){
    const current=localAbilities[row.ability_key]||{};
-   localAbilities[row.ability_key]={...current,owned:row.owned,rarity:row.rarity||current.rarity||"Mítico",awakening:"A"+(row.awakening||0),updatedAt:row.updated_at};
-  }else{
-   const current=localRaid[row.ability_key]||{};
-   localRaid[row.ability_key]={...current,owned:row.owned,rarity:row.rarity||current.rarity||"Mítico",awakening:Number(row.awakening||0)};
+   const localTime=Date.parse(current.updatedAt||0)||0,cloudTime=Date.parse(row.updated_at||0)||0;
+   if(!current.updatedAt||cloudTime>localTime)localAbilities[row.ability_key]={...current,owned:row.owned,rarity:row.rarity||current.rarity||"Mítico",awakening:"A"+(row.awakening||0),updatedAt:row.updated_at};
+  }else if(!Object.prototype.hasOwnProperty.call(localRaid,row.ability_key)){
+   localRaid[row.ability_key]={owned:row.owned,rarity:row.rarity||"Mítico",awakening:Number(row.awakening||0)};
   }
  });
  localStorage.setItem(KEYS.abilities,JSON.stringify(localAbilities));
