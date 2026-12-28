@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808"><title>DEX - Mi cuenta</title>
+  <link rel="stylesheet" href="dex-menu.css"><link rel="stylesheet" href="cuenta.css">
+</head>
+<body>
+  <header class="top-bar">
+    <button class="back-button" type="button" onclick="location.href='inicio.html'" aria-label="Volver">←</button>
+    <button id="dexMenuButton" class="logo-button" type="button" aria-label="Abrir menú de DEX"><img src="assets/dex-logo.png" alt="DEX"><span class="logo-arrow">⌄</span></button>
+  </header>
+  <main class="account-wrap"><section class="account-card">
+    <div class="account-mark">DEX</div>
+    <div id="authFormPanel">
+      <h1 id="authTitle">Iniciar sesión</h1><p id="authDescription">Accede a tu cuenta de DEX.</p>
+      <form id="authForm">
+        <label id="authNameField" hidden>Nombre (opcional)<input id="authName" type="text" maxlength="60" autocomplete="name"></label>
+        <label>Correo electrónico<input id="authEmail" type="email" required autocomplete="email" placeholder="correo@ejemplo.com"></label>
+        <label>Contraseña<input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres"></label>
+        <button id="authSubmit" class="account-primary" type="submit">Entrar</button>
+      </form>
+      <button id="authSwitch" class="account-switch" type="button">Crear una cuenta</button>
+    </div>
+    <div id="accountPanel" hidden><h1>Tu cuenta</h1><p>Sesión iniciada como:</p><strong id="accountEmail"></strong><button id="authLogout" class="account-primary" type="button">Cerrar sesión</button></div>
+    <p id="authStatus" class="account-status" role="status" aria-live="polite"></p>
+  </section></main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script><script src="auth.js"></script><script src="dex-menu.js"></script>
+</body></html>
