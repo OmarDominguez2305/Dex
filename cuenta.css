@@ -8,13 +8,13 @@ body{min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Ro
 .logo-arrow{margin-top:3px;color:var(--secondary-text);font-size:17px;transition:transform .18s ease}
 .logo-button.open .logo-arrow{transform:rotate(180deg)}
 .account-wrap{min-height:calc(100vh - 70px);display:grid;place-items:center;padding:28px 16px}
-.account-card{width:min(100%,440px);padding:28px;background:#101012;border:1px solid #332126;border-radius:18px;box-shadow:0 18px 55px #0008}
-.account-mark{font-size:12px;letter-spacing:5px;color:#bd818a;margin-bottom:14px}
-.account-card h1{margin:0 0 8px;font-size:26px}
-.account-card p{color:#aaa;line-height:1.5}
+.account-card{width:min(100%,620px);padding:30px;background:#101012;border:1px solid #332126;border-radius:18px;box-shadow:0 18px 55px #0008}
+.account-mark{font-size:11px;letter-spacing:4px;color:#bd818a;margin-bottom:18px}
+.account-card h1{margin:0 0 7px;font-size:26px}
+.account-card p{color:#aaa;line-height:1.5;margin:6px 0 0}
 .account-card form{display:grid;gap:15px;margin-top:22px}
 .account-card label{display:grid;gap:7px;color:#ddd;font-size:13px}
-.account-card input{width:100%;box-sizing:border-box;padding:13px;border:1px solid #393338;border-radius:9px;background:#09090b;color:#fff;font:inherit}
+.account-card input{width:100%;padding:13px;border:1px solid #393338;border-radius:9px;background:#09090b;color:#fff;font:inherit}
 .account-primary,.account-switch{width:100%;padding:13px;border-radius:9px;font:600 14px Arial,sans-serif;cursor:pointer}
 .account-primary{margin-top:8px;background:#54252d;border:1px solid #82404a;color:#fff}
 .account-primary:disabled{opacity:.6}
@@ -22,6 +22,23 @@ body{min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Ro
 .account-status{min-height:22px;margin-bottom:0;font-size:13px}
 .account-status.error{color:#ff8b8b}
 .account-status.success{color:#8bd6a1}
-#accountPanel strong{display:block;overflow-wrap:anywhere;color:#fff;margin:12px 0 18px}
+.account-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.account-avatar{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#291318;border:1px solid #63313a;color:#e8a1aa;font-size:12px;font-weight:800;letter-spacing:2px}
+.profile-email{margin:22px 0 25px;padding:14px 16px;background:#0a0a0c;border:1px solid #30262a;border-radius:11px}
+.profile-email span{display:block;color:#999;font-size:12px;margin-bottom:6px}
+.profile-email strong{display:block;color:#fff;font-size:14px;overflow-wrap:anywhere}
+.account-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.account-section-title h2{margin:0;font-size:16px}
+.sync-pill{font-size:11px;color:#aaa;padding:6px 9px;border:1px solid #393338;border-radius:20px;white-space:nowrap}
+.sync-pill.ok{color:#8bd6a1;border-color:#315c40;background:#102017}
+.sync-pill.warn{color:#f0c17d;border-color:#66502e;background:#211a0e}
+.account-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.account-stat{min-height:120px;padding:15px;display:flex;flex-direction:column;gap:5px;text-decoration:none;color:inherit;background:#171316;border:1px solid #38272d;border-radius:12px;transition:border-color .15s,transform .15s}
+.account-stat:hover{border-color:#8a3b49;transform:translateY(-2px)}
+.stat-icon{font-size:18px;color:#d58a96}
+.account-stat strong{font-size:25px;line-height:1.1}
+.account-stat>span:last-child{font-size:12px;color:#aaa}
+.account-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.account-actions .account-primary,.account-actions .account-switch{margin:0}
 [hidden]{display:none!important}
-@media(max-width:480px){.top-bar{height:62px;padding:0 16px}.logo-button img{width:40px;height:40px;max-width:40px}.account-card{padding:23px 19px}}
+@media(max-width:480px){.top-bar{height:62px;padding:0 16px}.logo-button img{width:40px;height:40px;max-width:40px}.account-card{padding:23px 19px}.account-wrap{padding:20px 12px}.account-stat{min-height:108px;padding:12px}.account-actions{grid-template-columns:1fr}}
