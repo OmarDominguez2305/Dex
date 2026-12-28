@@ -42,13 +42,35 @@ function renderCards(){
  if(!f.length)cardsGrid.innerHTML='<div class="empty-team">No se encontraron cartas.</div>';
 }
 
+function setCardImage(container,c){
+ const url=typeof c.image==="string"?c.image.trim():"";
+ if(!url){
+  const placeholder=document.createElement("div");
+  placeholder.className="image-placeholder";
+  placeholder.textContent="Imagen no disponible";
+  container.append(placeholder);
+  return;
+ }
+ const img=document.createElement("img");
+ img.src=url;
+ img.alt=c.name||"Carta";
+ img.loading="lazy";
+ img.decoding="async";
+ img.onerror=()=>{
+  const placeholder=document.createElement("div");
+  placeholder.className="image-placeholder";
+  placeholder.textContent="Imagen no disponible";
+  container.replaceChildren(placeholder);
+ };
+ container.append(img);
+}
+
 function createCard(c){
  let a=document.createElement("article");a.className="card";
  let selected=state.selected.some(x=>getCardKey(x)==getCardKey(c));
  if(selected)a.classList.add("selected");
  let im=document.createElement("div");im.className="card-image";
- if(c.image){let x=document.createElement("img");x.src=c.image;x.alt=c.name||"Carta";x.loading="lazy";im.append(x)}
- else im.innerHTML='<div class="image-placeholder">Sin imagen</div>';
+ setCardImage(im,c);
  let co=document.createElement("div");co.className="card-content";
  let n=document.createElement("div");n.className="card-name";n.textContent=c.name||"Sin nombre";
  let t=document.createElement("div");t.className="card-tags";
@@ -83,8 +105,7 @@ function renderTeam(){
  state.selected.forEach(c=>{
   let a=document.createElement("article");a.className="team-card";
   let im=document.createElement("div");im.className="team-card-image";
-  if(c.image){let x=document.createElement("img");x.src=c.image;x.alt=c.name||"Carta";im.append(x)}
-  else im.innerHTML='<div class="image-placeholder">Sin imagen</div>';
+  setCardImage(im,c);
   let n=document.createElement("div");n.className="team-card-name";n.textContent=c.name||"Sin nombre";
   let b=document.createElement("button");b.className="remove-team";b.textContent="×";b.type="button";
   b.onclick=e=>{e.stopPropagation();toggleCard(c)};
@@ -124,7 +145,8 @@ document.querySelectorAll(".copy-button").forEach(b=>b.onclick=async()=>{
 });
 
 function getCardKey(c){
- return String(c.name||"")+"|"+String(c.element||"")+"|"+String(c.role||"");
+ // El ID de Luvi identifica cada carta incluso si comparte nombre, elemento y rol.
+ return String(c.luviId||c._id||[c.name||"",c.element||"",c.role||""].join("|"));
 }
 
 
@@ -273,26 +295,66 @@ function exportTeam(){
 
  document.body.append(o);
 
+ o.querySelectorAll("#dex-export-card img").forEach(img=>{
+  img.loading="lazy";
+  img.onerror=()=>{
+   const fallback=document.createElement("div");
+   fallback.textContent="Imagen no disponible";
+   Object.assign(fallback.style,{
+    minHeight:"120px",display:"flex",alignItems:"center",
+    justifyContent:"center",color:"#888",font:"12px Arial",
+    background:"#111",textAlign:"center"
+   });
+   img.replaceWith(fallback);
+  };
+ });
+
  $("closeExport").onclick=()=>o.remove();
 
  $("saveExport").onclick=async()=>{
-  let img=o.querySelector("#dex-export-card");
-
+  const target=o.querySelector("#dex-export-card");
+  const button=$("saveExport");
+  button.disabled=true;
+  button.textContent="Generando imagen...";
   try{
-   if(navigator.share){
-    let text="Mi equipo en Dex";
-    await navigator.share({title:"Dex Team",text:text});
-    return;
-   }
-  }catch(e){}
-
-  alert("Mantén pulsada la imagen para guardarla.");
+   if(typeof html2canvas!=="function") throw new Error("No se cargó el generador de imágenes.");
+   const canvas=await html2canvas(target,{backgroundColor:"#050505",scale:2,useCORS:true,allowTaint:false,logging:false});
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+   if(!blob) throw new Error("No se pudo crear el archivo PNG.");
+   const url=URL.createObjectURL(blob);
+   const link=document.createElement("a");
+   link.href=url;
+   link.download="dex-team.png";
+   document.body.append(link);
+   link.click();
+   link.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),1500);
+   button.textContent="¡Imagen descargada!";
+  }catch(error){
+   console.error("Error al exportar equipo:",error);
+   button.textContent="No se pudo generar";
+   alert("No se pudo generar la imagen. Comprueba tu conexión e inténtalo de nuevo.");
+  }finally{
+   button.disabled=false;
+  }
  };
+}
 
+function printTeam(){
+ if(!state.selected.length)return alert("Selecciona al menos una carta.");
+ const preview=exportTeam();
+ const target=document.getElementById("dex-export-card");
+ if(!target)return;
+ const printWindow=window.open("","_blank");
+ if(!printWindow){alert("Permite las ventanas emergentes para imprimir.");return;}
+ printWindow.document.write("<!doctype html><html><head><title>DEX Team</title><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{margin:0;padding:20px;background:#fff;font-family:Arial}.sheet{max-width:1100px;margin:auto}img{max-width:100%}@media print{body{padding:0}}</style></head><body><div class='sheet'>"+target.outerHTML+"</div></body></html>");
+ printWindow.document.close();
+ printWindow.onload=()=>{printWindow.focus();printWindow.print();};
+ if(preview&&preview.remove)preview.remove();
 }
 
 $("downloadTeam").onclick=exportTeam;
-$("printTeam").onclick=exportTeam;
+$("printTeam").onclick=printTeam;
 
 loadFilters();
 renderCards();
