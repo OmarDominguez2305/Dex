@@ -9,7 +9,7 @@ const stamp=()=>new Date().toISOString();
 async function syncAll(){
  if(!ready||!userId)return;
  const fav=[...new Set(parse(KEYS.favorites,[]).map(String))].filter(Boolean);
- if(fav.length)await client.from("card_favorites").upsert(fav.map(luvi_id=>({user_id:userId,luvi_id})),{onConflict:"user_id,luvi_id"});
+ const clearFav=await client.from("card_favorites").delete().eq("user_id",userId);if(clearFav.error)throw clearFav.error;if(fav.length){const writeFav=await client.from("card_favorites").insert(fav.map(luvi_id=>({user_id:userId,luvi_id})));if(writeFav.error)throw writeFav.error;}
  const abilityRows=[];
  const detailed=parse(KEYS.abilities,{});
  Object.entries(detailed&&typeof detailed==="object"?detailed:{}).forEach(([key,v])=>{
@@ -20,7 +20,7 @@ async function syncAll(){
  Object.entries(raid&&typeof raid==="object"?raid:{}).forEach(([name,v])=>{
   abilityRows.push({user_id:userId,ability_key:name,ability_name:name,element:null,owned:!!v.owned,rarity:v.rarity||"Mítico",awakening:String(v.awakening??0).replace(/^A/,""),updated_at:stamp()});
  });
- if(abilityRows.length)await client.from("ability_inventory").upsert(abilityRows,{onConflict:"user_id,ability_key"});
+ const clearAbilities=await client.from("ability_inventory").delete().eq("user_id",userId);if(clearAbilities.error)throw clearAbilities.error;if(abilityRows.length){const writeAbilities=await client.from("ability_inventory").insert(abilityRows);if(writeAbilities.error)throw writeAbilities.error;}
  const teams=parse(KEYS.raidTeams,[]);
  if(Array.isArray(teams)){const removed=await client.from("raid_teams").delete().eq("user_id",userId);if(removed.error)throw removed.error;if(teams.length){const inserted=await client.from("raid_teams").insert(teams.map(t=>({user_id:userId,name:t.name,abilities:t.abilities,created_at:t.createdAt||stamp(),updated_at:stamp()})));if(inserted.error)throw inserted.error;}}
 }
