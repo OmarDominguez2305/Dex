@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>DEX · Mi inventario</title>
+<link rel="stylesheet" href="mi-inventario.css">
+<link rel="stylesheet" href="dex-menu.css">
+</head>
+<body>
+<header class="top-bar">
+<a class="back-button" href="cuenta.html" aria-label="Volver al perfil">←</a>
+<button id="dexMenuButton" class="logo-button" type="button" aria-label="Abrir menú de DEX"><img src="assets/dex-logo.png" alt="DEX"><span class="logo-arrow">⌄</span></button>
+</header>
+<main class="inventory-page">
+<section class="hero">
+<div><span class="eyebrow">DEX · PERFIL</span><h1>Mi inventario</h1><p>Tus cartas registradas y las habilidades que obtuviste.</p></div>
+<div class="hero-count"><strong id="ownedCount">0</strong><span>cartas</span></div>
+</section>
+<section class="toolbar">
+<label>Buscar carta<input id="searchCards" type="search" placeholder="Nombre de carta..."></label>
+<label>Elemento<select id="elementFilter"><option value="all">Todos los elementos</option></select></label>
+<label>Rol<select id="roleFilter"><option value="all">Todos los roles</option></select></label>
+</section>
+<section class="inventory-section">
+<div class="section-heading"><div><h2>Cartas que tengo</h2><p id="inventorySummary">Cargando tu colección...</p></div><a href="cartas/cartas.html">Editar colección ↗</a></div>
+<div id="ownedGrid" class="card-grid"></div>
+<p id="emptyState" class="empty-state" hidden>Aún no tienes cartas registradas. Entra al catálogo y marca «Tengo esta carta».</p>
+</section>
+<section class="recommendations">
+<div class="section-heading"><div><span class="eyebrow">PLANIFICACIÓN</span><h2>Prioridad por elemento</h2><p>Elige un elemento para revisar tus cartas y detectar huecos de roles.</p></div></div>
+<label class="element-choice">Elemento a desarrollar<select id="priorityElement"><option value="all">Todos los elementos</option></select></label>
+<div id="recommendationSummary" class="recommendation-summary"></div>
+<div id="recommendationGrid" class="recommendation-grid"></div>
+<p class="method-note">Criterio orientativo: destaca cartas Iconic y recomienda cubrir roles distintos. No es una clasificación oficial de poder; el catálogo no contiene estadísticas de combate suficientes para calcular una tier list.</p>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js"></script>
+<script src="dex-auth-guard.js"></script>
+<script src="dex-data-sync.js"></script>
+<script src="team/cards.js"></script>
+<script src="mi-inventario.js"></script>
+<script src="dex-menu.js"></script>
+</body>
+</html>
