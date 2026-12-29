@@ -19,14 +19,15 @@ const abilityInfo={
  "Divine Sanctuary":"Protege a los aliados contra efectos de stun y silence. Mythical A0: bloquea 1 efecto por aliado; A5: 3 efectos por aliado."
 };
 const parse=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||"{}");return v&&typeof v==="object"?v:{}}catch(_){return {}}};
-let collection=parse(),all=typeof cards!=="undefined"&&Array.isArray(cards)?cards:[],active=[];
+let collection=parse(),all=typeof cards!=="undefined"&&Array.isArray(cards)?cards:[],active=[],recommendationPage=1;
+const RECOMMENDATIONS_PER_PAGE=24;
 const id=c=>String(c.luviId||c.id||c.name||"");
 const record=c=>collection[id(c)]||{owned:false,ability:""};
 const elements=[...new Set(all.map(c=>c.element).filter(Boolean))].sort();
 const roles=[...new Set(all.map(c=>c.role).filter(Boolean))].sort();
 function fill(select,values){values.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;select.append(o)})}
 fill($("elementFilter"),elements);fill($("roleFilter"),roles);fill($("priorityElement"),elements);fill($("priorityRole"),roles);
-function makeCard(c,owned){const a=document.createElement("article");a.className="inventory-card";const img=document.createElement("img");img.src=c.image||"";img.alt=c.name;img.loading="lazy";const copy=document.createElement("div");copy.className="card-copy";const name=document.createElement("strong");name.textContent=c.name;const meta=document.createElement("span");meta.className="card-meta";meta.textContent=[c.element,c.role,c.series].filter(Boolean).join(" · ")+(c.iconic?" · Iconic":"");copy.append(name,meta);const r=record(c);const chip=document.createElement("span");chip.className="ability-chip"+(!r.ability?" ability-missing":"");chip.textContent=r.ability?"✦ "+r.ability:"Habilidad aún no seleccionada";copy.append(chip);const stats=document.createElement("small");stats.className="inventory-stats";stats.textContent=[r.rarity||"Rareza sin registrar","A"+(Number(r.awakening)||0),"Nv. "+(Number(r.level)||1)].join(" · ");copy.append(stats);a.append(img,copy);a.addEventListener("click",()=>openDetails(c));return a}
+function makeCard(c,owned){const a=document.createElement("article");a.className="inventory-card";const img=document.createElement("img");img.alt=c.name;img.loading="lazy";img.src=c.image||"";img.onerror=()=>{img.onerror=null;img.removeAttribute("src");img.classList.add("image-unavailable");img.alt="Imagen no disponible: "+c.name;};const copy=document.createElement("div");copy.className="card-copy";const name=document.createElement("strong");name.textContent=c.name;const meta=document.createElement("span");meta.className="card-meta";meta.textContent=[c.element,c.role,c.series].filter(Boolean).join(" · ")+(c.iconic?" · Iconic":"");copy.append(name,meta);const r=record(c);const chip=document.createElement("span");chip.className="ability-chip"+(!r.ability?" ability-missing":"");chip.textContent=r.ability?"✦ "+r.ability:"Habilidad aún no seleccionada";copy.append(chip);const stats=document.createElement("small");stats.className="inventory-stats";stats.textContent=[r.rarity||"Rareza sin registrar","A"+(Number(r.awakening)||0),"Nv. "+(Number(r.level)||1)].join(" · ");copy.append(stats);a.append(img,copy);a.addEventListener("click",()=>openDetails(c));return a}
 function openDetails(c){const r=record(c),modal=document.createElement("div");modal.className="inventory-detail";const panel=document.createElement("section");panel.className="inventory-detail-panel";const close=document.createElement("button");close.type="button";close.className="detail-close";close.textContent="×";close.setAttribute("aria-label","Cerrar detalles");close.onclick=()=>modal.remove();const img=document.createElement("img");img.src=c.image||"";img.alt=c.name;const title=document.createElement("h2");title.textContent=c.name;const meta=document.createElement("p");meta.textContent=[c.element,c.role,c.series].filter(Boolean).join(" · ");const stats=document.createElement("div");stats.className="detail-stats";stats.textContent="Rareza: "+(r.rarity||"Sin registrar")+" · Awaken: A"+(Number(r.awakening)||0)+" · Nivel: "+(Number(r.level)||1);const ability=document.createElement("p");ability.className="detail-ability";ability.textContent="Habilidad obtenida: "+(r.ability||"Sin seleccionar");const edit=document.createElement("a");edit.href="cartas/cartas.html";edit.className="detail-edit";edit.textContent="Editar registro en Cards";panel.append(close,img,title,meta,stats,ability,edit);modal.append(panel);modal.addEventListener("click",e=>{if(e.target===modal)modal.remove()});document.body.append(modal)}
 function renderOwned(){const q=$("searchCards").value.trim().toLocaleLowerCase("es"),el=$("elementFilter").value,role=$("roleFilter").value;active=all.filter(c=>record(c).owned&&(!q||c.name.toLocaleLowerCase("es").includes(q))&&(el==="all"||c.element===el)&&(role==="all"||c.role===role));$("ownedCount").textContent=active.length;$("inventorySummary").textContent=active.length+" cartas coinciden con los filtros.";const grid=$("ownedGrid");grid.replaceChildren();active.forEach(c=>grid.append(makeCard(c,true)));$("emptyState").hidden=active.length>0}
 function renderRecommendations(){
@@ -36,8 +37,10 @@ function renderRecommendations(){
  const missingRoles=roles.filter(r=>!owned.some(c=>c.role===r));
  const ranked=candidates.filter(c=>!record(c).owned).sort((a,b)=>Number(missingRoles.includes(b.role))-Number(missingRoles.includes(a.role))||Number(!!b.iconic)-Number(!!a.iconic)||a.name.localeCompare(b.name));
  $("recommendationSummary").textContent=candidates.length+" cartas en el catálogo · "+ranked.length+" sin registrar · "+owned.length+" registradas. "+(role==="all"?"Todos los roles": "Rol: "+role)+". Se incluyen cartas Iconic y no Iconic.";
+ const totalPages=Math.max(1,Math.ceil(ranked.length/RECOMMENDATIONS_PER_PAGE));recommendationPage=Math.min(recommendationPage,totalPages);
+ const pageItems=ranked.slice((recommendationPage-1)*RECOMMENDATIONS_PER_PAGE,recommendationPage*RECOMMENDATIONS_PER_PAGE);
  const grid=$("recommendationGrid");grid.replaceChildren();
- ranked.forEach(c=>{
+ pageItems.forEach(c=>{
   const card=document.createElement("article");card.className="recommendation-card";
   const img=document.createElement("img");img.src=c.image||"";img.alt=c.name;img.loading="lazy";
   const body=document.createElement("div");const title=document.createElement("strong");title.textContent=c.name;
@@ -47,6 +50,7 @@ function renderRecommendations(){
   body.append(title,p,skills,tag);card.append(img,body);grid.append(card);
  });
  if(!ranked.length){const p=document.createElement("p");p.className="empty-state";p.textContent="No hay cartas pendientes con estos filtros.";grid.append(p)}
+ $("recommendationPageInfo").textContent="Página "+recommendationPage+" de "+totalPages+" · "+ranked.length+" cartas";$("recommendationPrev").disabled=recommendationPage<=1;$("recommendationNext").disabled=recommendationPage>=totalPages;
  const skillGrid=$("abilityRecommendationGrid");skillGrid.replaceChildren();
  const selectedRoles=role==="all"?roles:[role];
  selectedRoles.forEach(r=>{
@@ -59,7 +63,7 @@ function renderRecommendations(){
  $("abilityRecommendationSummary").textContent=role==="all"?"Habilidades sugeridas para todos los roles. Elige un rol para centrar las recomendaciones.":"Habilidades sugeridas para "+role+".";
  const special=document.createElement("div");special.className="ability-role-group";const sh=document.createElement("h4");sh.textContent="Especiales de Raid";const sl=document.createElement("ul");specialAbilities.forEach(name=>{const item=document.createElement("li");const strong=document.createElement("strong");strong.textContent=name;const desc=document.createElement("span");desc.textContent=abilityInfo[name];item.append(strong,desc);sl.append(item)});special.append(sh,sl);skillGrid.append(special);
 }
-["searchCards","elementFilter","roleFilter"].forEach(k=>$(k).addEventListener(k==="searchCards"?"input":"change",renderOwned));$("priorityElement").addEventListener("change",renderRecommendations);$("priorityRole").addEventListener("change",renderRecommendations);
+["searchCards","elementFilter","roleFilter"].forEach(k=>$(k).addEventListener(k==="searchCards"?"input":"change",renderOwned));$("priorityElement").addEventListener("change",()=>{recommendationPage=1;renderRecommendations()});$("priorityRole").addEventListener("change",()=>{recommendationPage=1;renderRecommendations()});$("recommendationPrev").addEventListener("click",()=>{recommendationPage=Math.max(1,recommendationPage-1);renderRecommendations()});$("recommendationNext").addEventListener("click",()=>{recommendationPage++;renderRecommendations()});
 async function hydrate(){
  const client=window.dexSupabase;
  if(!client){$("inventorySummary").textContent="No se pudo conectar con Supabase.";return}
