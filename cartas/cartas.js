@@ -36,13 +36,14 @@ try { collection = JSON.parse(localStorage.getItem(COLLECTION_KEY) || "{}") || {
 let activeCollectionCard = null;
 const collectionId = card => String(card.luviId || card.id || card.name || "");
 function saveCollectionLocal(){ localStorage.setItem(COLLECTION_KEY, JSON.stringify(collection)); }
-function collectionRecord(card){ return collection[collectionId(card)] || {owned:false,level:1,rank:"",notes:"",team_ids:[]}; }
+function collectionRecord(card){ return collection[collectionId(card)] || {owned:false,level:1,rank:"",notes:"",ability:"",team_ids:[]}; }
 async function saveCardCollection(card){
  const id=collectionId(card), previous=collectionRecord(card), record={...previous};
  record.owned=$("collectionOwned").checked;
  record.level=Math.max(1,Number($("collectionLevel").value)||1);
  record.rank=$("collectionRank").value.trim();
  record.notes=$("collectionNotes").value.trim();
+ record.ability=$("collectionAbility").value;
  record.updatedAt=new Date().toISOString();
  collection[id]=record; saveCollectionLocal();
  const message=$("collectionStatus"); message.textContent="Guardado en este dispositivo.";
@@ -576,6 +577,7 @@ function createPreview(){
                 <section class="collection-editor" style="margin-top:22px;padding:16px;border:1px solid #393939;border-radius:12px;background:#101010;color:#eee">
                   <h3 style="margin:0 0 12px">Mi colección</h3>
                   <label style="display:flex;gap:10px;align-items:center;margin:10px 0"><input id="collectionOwned" type="checkbox"> Tengo esta carta</label>
+                  <label style="display:block;margin:12px 0">Habilidad obtenida<select id="collectionAbility" disabled style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:10px;background:#09090b;color:#fff;border:1px solid #393338;border-radius:8px"><option value="">Primero marca que tienes la carta</option></select></label>
                   <label style="display:block;margin:10px 0">Nivel<input id="collectionLevel" type="number" min="1" max="999" value="1" style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px"></label>
                   <label style="display:block;margin:10px 0">Rango<input id="collectionRank" type="text" maxlength="30" placeholder="Ej. S, A, B..." style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px"></label>
                   <label style="display:block;margin:10px 0">Notas<textarea id="collectionNotes" maxlength="500" rows="2" placeholder="Notas personales..." style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px"></textarea></label>
@@ -663,9 +665,26 @@ function openPreview(card){
     activeCollectionCard=card;
     const saved=collectionRecord(card);
     $("collectionOwned").checked=!!saved.owned;
+    const abilitySelect=$("collectionAbility");
+    abilitySelect.replaceChildren();
+    const abilityOptions=abilities[roleOf(card)]||[];
+    const emptyAbility=document.createElement("option");
+    emptyAbility.value="";
+    emptyAbility.textContent=abilityOptions.length?"Selecciona la habilidad que obtuviste":"No hay habilidades registradas para este rol";
+    abilitySelect.appendChild(emptyAbility);
+    abilityOptions.forEach(option=>{
+      const node=document.createElement("option");
+      node.value=option[1];
+      node.textContent=option[0]+" "+option[1];
+      abilitySelect.appendChild(node);
+    });
+    abilitySelect.value=saved.ability||"";
+    abilitySelect.disabled=!saved.owned;
+    $("collectionOwned").onchange=()=>{abilitySelect.disabled=!$("collectionOwned").checked;if(!$("collectionOwned").checked)abilitySelect.value="";};
     $("collectionLevel").value=String(saved.level||1);
     $("collectionRank").value=saved.rank||"";
     $("collectionNotes").value=saved.notes||"";
+    $("collectionAbility").value=saved.ability||"";
     $("collectionStatus").textContent=saved.updatedAt?"Registro cargado.":"Aún no has registrado esta carta.";
     loadCollectionHistory(card);
     $("saveCollection").onclick=async()=>{
