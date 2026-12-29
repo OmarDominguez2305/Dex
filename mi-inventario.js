@@ -29,6 +29,37 @@ function renderOwned(){const q=$("searchCards").value.trim().toLocaleLowerCase("
 function renderRecommendations(){const element=$("priorityElement").value;const candidates=all.filter(c=>element==="all"||c.element===element);const owned=candidates.filter(c=>record(c).owned);const missingRoles=roles.filter(r=>!owned.some(c=>c.role===r));const ranked=candidates.filter(c=>!record(c).owned).sort((a,b)=>Number(!!b.iconic)-Number(!!a.iconic)||Number(missingRoles.includes(b.role))-Number(missingRoles.includes(a.role))||a.name.localeCompare(b.name));$("recommendationSummary").textContent=element==="all"?"Vista general: se destacan Iconic y roles que aún no aparecen en tus cartas registradas.":element+": tienes "+owned.length+" carta(s) registrada(s); roles pendientes: "+(missingRoles.length?missingRoles.join(", "):"ninguno")+".";
 const grid=$("recommendationGrid");grid.replaceChildren();ranked.slice(0,12).forEach((c,i)=>{const card=document.createElement("article");card.className="recommendation-card";const img=document.createElement("img");img.src=c.image||"";img.alt=c.name;const body=document.createElement("div");const title=document.createElement("strong");title.textContent=c.name;const p=document.createElement("p");p.textContent=c.role+" · "+(roleAbilities[c.role]||[]).join(", ");const tag=document.createElement("span");tag.className="priority-tag";tag.textContent=c.iconic?"Iconic · prioridad sugerida":missingRoles.includes(c.role)?"Cubre rol pendiente":"Alternativa del elemento";body.append(title,p,tag);card.append(img,body);grid.append(card)});if(!ranked.length){const p=document.createElement("p");p.className="empty-state";p.textContent="No hay más cartas sin registrar para este elemento.";grid.append(p)}}
 ["searchCards","elementFilter","roleFilter"].forEach(k=>$(k).addEventListener(k==="searchCards"?"input":"change",renderOwned));$("priorityElement").addEventListener("change",renderRecommendations);
-async function hydrate(){const client=window.dexSupabase;if(!client)return;try{const {data}=await client.auth.getSession();if(!data.session)return;const {data:rows,error}=await client.from("card_collection").select("*").eq("user_id",data.session.user.id);if(error)throw error;(rows||[]).forEach(row=>{const local=collection[row.luvi_id];if(!local||((Date.parse(row.updated_at||0)||0)>(Date.parse(local.updatedAt||0)||0)))collection[row.luvi_id]={...(local||{}),owned:!!row.owned,level:Number(row.level)||1,rank:row.rank||"",rarity:row.rarity||"",awakening:Number(row.awakening)||0,ability:row.ability||"",notes:row.notes||"",updatedAt:row.updated_at};});localStorage.setItem(KEY,JSON.stringify(collection));renderOwned()}catch(e){console.warn("DEX inventory cloud read:",e)}}
+async function hydrate(){
+ const client=window.dexSupabase;
+ if(!client){$("inventorySummary").textContent="No se pudo conectar con Supabase.";return}
+ try{
+  const {data:sessionData,error:sessionError}=await client.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!sessionData.session){$("inventorySummary").textContent="Inicia sesión para cargar tu inventario.";renderOwned();return}
+  // Re-read after auth/session initialization: dex-data-sync may switch the local account asynchronously.
+  collection=parse();
+  const {data:rows,error}=await client.from("card_collection").select("luvi_id,owned,level,rank,rarity,awakening,ability,notes,updated_at").eq("user_id",sessionData.session.user.id);
+  if(error)throw error;
+  (rows||[]).forEach(row=>{
+   const key=String(row.luvi_id||"");
+   if(!key)return;
+   const local=collection[key];
+   const cloudTime=Date.parse(row.updated_at||0)||0;
+   const localTime=Date.parse(local?.updatedAt||0)||0;
+   if(!local||cloudTime>=localTime){
+    collection[key]={...(local||{}),owned:row.owned===true,level:Number(row.level)||1,rank:row.rank||"",rarity:row.rarity||"",awakening:Math.min(5,Math.max(0,Number(row.awakening)||0)),ability:row.ability||"",notes:row.notes||"",updatedAt:row.updated_at||local?.updatedAt||""};
+   }
+  });
+  localStorage.setItem(KEY,JSON.stringify(collection));
+  renderOwned();
+  renderRecommendations();
+  const total=Object.values(collection).filter(v=>v&&v.owned).length;
+  $("inventorySummary").textContent=total+" carta(s) registradas en tu cuenta.";
+ }catch(e){
+  console.error("DEX inventory cloud read:",e);
+  $("inventorySummary").textContent="No se pudo cargar desde la nube: "+(e.message||"error de conexión");
+  renderOwned();
+ }
+}
 renderOwned();renderRecommendations();hydrate();
 })();
