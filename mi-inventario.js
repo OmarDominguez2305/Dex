@@ -16,7 +16,7 @@ const abilityInfo={
  "Shadowstep":"Evasión","Phantom Rebound":"Supervivencia y mejora de ATQ","From the Shadows":"Emboscada","Lingering Venom":"Veneno progresivo"
 };
 const parse=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||"{}");return v&&typeof v==="object"?v:{}}catch(_){return {}}};
-let collection=parse(),all=Array.isArray(window.cards)?window.cards:[],active=[];
+let collection=parse(),all=typeof cards!=="undefined"&&Array.isArray(cards)?cards:[],active=[];
 const id=c=>String(c.luviId||c.id||c.name||"");
 const record=c=>collection[id(c)]||{owned:false,ability:""};
 const elements=[...new Set(all.map(c=>c.element).filter(Boolean))].sort();
