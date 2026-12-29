@@ -2,13 +2,12 @@
 "use strict";
 const $=id=>document.getElementById(id),KEY="dex.card.collection.v1";
 const roleAbilities={
- Frontline:["Opening Guard","Last Stand","Provoke","Guardian Angel"],
- Support:["Mending Light","War Chant","Remembrance"],
- Mastermind:["Checkmate","Mind Games","Blackmail","Pieces in Play"],
+ Frontline:["Opening Guard","Last Stand","Provoke","Guardian Angel","Aftershock"],
+ Support:["Mending Light","War Chant","Remembrance","Divine Sanctuary"],
+ Mastermind:["Checkmate","Mind Games","Blackmail","Pieces in Play","Scapegoat"],
  Duelist:["Riposte","Bloodlust","Mortal Wound","True Strike"],
  Phantom:["Shadowstep","Phantom Rebound","From the Shadows","Lingering Venom"]
 };
-const specialAbilities=["Aftershock","Divine Sanctuary"];
 const abilityInfo={
  "Opening Guard":"Defensa inicial","Last Stand":"Supervivencia","Provoke":"Control de enemigos","Guardian Angel":"Protección de aliados",
  "Mending Light":"Curación periódica","War Chant":"Mejora de ATQ","Remembrance":"Curación al caer un aliado",
@@ -16,7 +15,8 @@ const abilityInfo={
  "Riposte":"Contraataque","Bloodlust":"Curación al golpear","Mortal Wound":"Anti-curación","True Strike":"Precisión",
  "Shadowstep":"Evasión","Phantom Rebound":"Supervivencia y mejora de ATQ","From the Shadows":"Emboscada","Lingering Venom":"Veneno progresivo",
  "Aftershock":"Se activa en los turnos 3 y 6; no puede ser esquivada y aturde. Mythical A0: 1 turno; A5: 2 turnos.",
- "Divine Sanctuary":"Protege a los aliados contra efectos de stun y silence. Mythical A0: bloquea 1 efecto por aliado; A5: 3 efectos por aliado."
+ "Divine Sanctuary":"Al iniciar la batalla protege a todo el equipo contra stun o silence. Común/Exótico: 1 efecto; Legendario y Mítico A0: 2; Mítico A5: 3. Cada carga bloquea el efecto para todos los aliados.",
+ "Scapegoat":"En turno 8 marca al aliado con más PS máximos; en turno 9 lo sacrifica e inflige daño verdadero imbloqueable a todos los enemigos. Daño: 15% Común–Exótico, 20% Legendario, 25% Mítico A0 y 35% Mítico A5."
 };
 const parse=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||"{}");return v&&typeof v==="object"?v:{}}catch(_){return {}}};
 let collection=parse(),all=typeof cards!=="undefined"&&Array.isArray(cards)?cards:[],active=[],recommendationPage=1;
@@ -66,7 +66,7 @@ function renderRecommendations(){
   section.append(heading,list);skillGrid.append(section);
  });
  $("abilityRecommendationSummary").textContent=role==="all"?"Habilidades sugeridas para todos los roles. Elige un rol para centrar las recomendaciones.":"Habilidades sugeridas para "+role+".";
- const special=document.createElement("div");special.className="ability-role-group";const sh=document.createElement("h4");sh.textContent="Especiales de Raid";const sl=document.createElement("ul");specialAbilities.forEach(name=>{const item=document.createElement("li");const strong=document.createElement("strong");strong.textContent=name;const desc=document.createElement("span");desc.textContent=abilityInfo[name];item.append(strong,desc);sl.append(item)});special.append(sh,sl);skillGrid.append(special);
+
 }
 ["searchCards","elementFilter","roleFilter"].forEach(k=>$(k).addEventListener(k==="searchCards"?"input":"change",renderOwned));$("priorityElement").addEventListener("change",()=>{recommendationPage=1;renderRecommendations()});$("priorityRole").addEventListener("change",()=>{recommendationPage=1;renderRecommendations()});$("recommendationPrev").addEventListener("click",()=>{recommendationPage=Math.max(1,recommendationPage-1);renderRecommendations()});$("recommendationNext").addEventListener("click",()=>{recommendationPage++;renderRecommendations()});
 async function hydrate(){
