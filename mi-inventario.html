@@ -30,10 +30,11 @@
 </section>
 <section class="recommendations">
 <div class="section-heading"><div><span class="eyebrow">PLANIFICACIÓN</span><h2>Prioridad por elemento</h2><p>Elige un elemento para revisar tus cartas y detectar huecos de roles.</p></div></div>
-<label class="element-choice">Elemento a desarrollar<select id="priorityElement"><option value="all">Todos los elementos</option></select></label>
+<div class="recommendation-filters"><label class="element-choice">Elemento<select id="priorityElement"><option value="all">Todos los elementos</option></select></label><label class="element-choice">Rol<select id="priorityRole"><option value="all">Todos los roles</option></select></label></div>
 <div id="recommendationSummary" class="recommendation-summary"></div>
-<div id="recommendationGrid" class="recommendation-grid"></div>
-<p class="method-note">Criterio orientativo: destaca cartas Iconic y recomienda cubrir roles distintos. No es una clasificación oficial de poder; el catálogo no contiene estadísticas de combate suficientes para calcular una tier list.</p>
+<h3>Cartas recomendadas</h3><div id="recommendationGrid" class="recommendation-grid"></div>
+<section class="ability-recommendations"><h3>Habilidades recomendadas por rol</h3><p id="abilityRecommendationSummary">Selecciona un rol para ver sus habilidades.</p><div id="abilityRecommendationGrid"></div></section>
+<p class="method-note">Recomendaciones orientativas: se muestran cartas Iconic y no Iconic, organizadas por elemento y rol. Las habilidades se sugieren por rol; no representan una clasificación oficial de poder.</p>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
