@@ -8,12 +8,15 @@ const roleAbilities={
  Duelist:["Riposte","Bloodlust","Mortal Wound","True Strike"],
  Phantom:["Shadowstep","Phantom Rebound","From the Shadows","Lingering Venom"]
 };
+const specialAbilities=["Aftershock","Divine Sanctuary"];
 const abilityInfo={
  "Opening Guard":"Defensa inicial","Last Stand":"Supervivencia","Provoke":"Control de enemigos","Guardian Angel":"Protección de aliados",
  "Mending Light":"Curación periódica","War Chant":"Mejora de ATQ","Remembrance":"Curación al caer un aliado",
  "Checkmate":"Daño de ejecución","Mind Games":"Control y reducción de daño","Blackmail":"Silencio","Pieces in Play":"Mejora pasiva de daño",
  "Riposte":"Contraataque","Bloodlust":"Curación al golpear","Mortal Wound":"Anti-curación","True Strike":"Precisión",
- "Shadowstep":"Evasión","Phantom Rebound":"Supervivencia y mejora de ATQ","From the Shadows":"Emboscada","Lingering Venom":"Veneno progresivo"
+ "Shadowstep":"Evasión","Phantom Rebound":"Supervivencia y mejora de ATQ","From the Shadows":"Emboscada","Lingering Venom":"Veneno progresivo",
+ "Aftershock":"Se activa en los turnos 3 y 6; no puede ser esquivada y aturde. Mythical A0: 1 turno; A5: 2 turnos.",
+ "Divine Sanctuary":"Protege a los aliados contra efectos de stun y silence. Mythical A0: bloquea 1 efecto por aliado; A5: 3 efectos por aliado."
 };
 const parse=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||"{}");return v&&typeof v==="object"?v:{}}catch(_){return {}}};
 let collection=parse(),all=typeof cards!=="undefined"&&Array.isArray(cards)?cards:[],active=[];
@@ -54,6 +57,7 @@ function renderRecommendations(){
   section.append(heading,list);skillGrid.append(section);
  });
  $("abilityRecommendationSummary").textContent=role==="all"?"Habilidades sugeridas para todos los roles. Elige un rol para centrar las recomendaciones.":"Habilidades sugeridas para "+role+".";
+ const special=document.createElement("div");special.className="ability-role-group";const sh=document.createElement("h4");sh.textContent="Especiales de Raid";const sl=document.createElement("ul");specialAbilities.forEach(name=>{const item=document.createElement("li");const strong=document.createElement("strong");strong.textContent=name;const desc=document.createElement("span");desc.textContent=abilityInfo[name];item.append(strong,desc);sl.append(item)});special.append(sh,sl);skillGrid.append(special);
 }
 ["searchCards","elementFilter","roleFilter"].forEach(k=>$(k).addEventListener(k==="searchCards"?"input":"change",renderOwned));$("priorityElement").addEventListener("change",renderRecommendations);$("priorityRole").addEventListener("change",renderRecommendations);
 async function hydrate(){
