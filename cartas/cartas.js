@@ -587,7 +587,7 @@ function createPreview(){
                     <label>Rango / clasificación<input id="collectionRank" type="text" maxlength="30" placeholder="Opcional"></label>
                   </div>
                   <label style="display:block;margin:10px 0">Notas<textarea id="collectionNotes" maxlength="500" rows="2" placeholder="Notas personales..." style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px"></textarea></label>
-                  <button id="saveCollection" type="button" style="padding:10px 16px;border:0;border-radius:8px;background:#7d303b;color:white;font-weight:700">Guardar carta</button>
+                  <button id="saveCollection" type="button" style="padding:12px 16px;border:0;border-radius:8px;background:#a52a35;color:white;font-weight:700;width:100%">Agregar al inventario</button>
                   <small id="collectionStatus" style="display:block;margin-top:9px;color:#aaa" aria-live="polite"></small>
                   <div style="margin-top:18px">
                     <h4 style="margin:0 0 8px;color:#eee">Historial de progreso</h4>
@@ -694,6 +694,7 @@ function openPreview(card){
     $("collectionNotes").value=saved.notes||"";
     $("collectionAbility").value=saved.ability||"";
     $("collectionStatus").textContent=saved.updatedAt?"Registro cargado.":"Aún no has registrado esta carta.";
+    $("saveCollection").textContent=saved.owned?"Actualizar inventario":"Agregar al inventario";
     loadCollectionHistory(card);
     $("saveCollection").onclick=async()=>{
       await saveCardCollection(activeCollectionCard);
