@@ -27,3 +27,18 @@
 .collection-fields label{display:grid;gap:6px;color:#cfc5c7;font-size:13px}
 .collection-fields input,.collection-fields select{width:100%;min-width:0;padding:11px;border:1px solid #49323a;border-radius:9px;background:#09090b;color:#fff;font:inherit}
 @media(max-width:520px){.collection-fields{grid-template-columns:1fr}}
+
+.recommendation-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.recommendation-filters label{display:grid;gap:7px;color:#cfc5c7;font-size:13px}
+.recommendation-filters select{width:100%;min-width:0;padding:11px;border:1px solid #49323a;border-radius:9px;background:#09090b;color:#fff;font:inherit}
+.recommended-skills{font-size:11px!important;color:#d8b9be!important}
+.ability-recommendations{margin-top:22px;padding:15px;border:1px solid #49323a;border-radius:13px;background:#100b0d}
+.ability-recommendations h3{margin:0 0 8px}
+.ability-recommendations>p{color:var(--muted);font-size:13px}
+#abilityRecommendationGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.ability-role-group{padding:11px;border:1px solid #38272d;border-radius:10px;background:#0b090a}
+.ability-role-group h4{margin:0 0 8px;color:#e7a5ae}
+.ability-role-group ul{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.ability-role-group li{display:grid;gap:2px;font-size:12px}
+.ability-role-group li span{color:var(--muted);font-size:11px}
+@media(max-width:520px){.recommendation-filters{grid-template-columns:1fr}}
