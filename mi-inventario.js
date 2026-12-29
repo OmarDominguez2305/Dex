@@ -42,12 +42,17 @@ function renderRecommendations(){
  const grid=$("recommendationGrid");grid.replaceChildren();
  pageItems.forEach(c=>{
   const card=document.createElement("article");card.className="recommendation-card";
-  const img=document.createElement("img");img.src=c.image||"";img.alt=c.name;img.loading="lazy";
+  const imageBox=document.createElement("div");imageBox.className="recommendation-image";
+  if(c.image){
+   const img=document.createElement("img");img.alt=c.name||"Carta";img.loading="lazy";
+   img.addEventListener("error",()=>{imageBox.replaceChildren();const fallback=document.createElement("span");fallback.className="image-placeholder";fallback.textContent="No se pudo cargar la imagen";imageBox.append(fallback)},{once:true});
+   img.src=c.image;imageBox.append(img);
+  }else{const fallback=document.createElement("span");fallback.className="image-placeholder";fallback.textContent="Imagen no disponible en el catálogo";imageBox.append(fallback)}
   const body=document.createElement("div");const title=document.createElement("strong");title.textContent=c.name;
   const p=document.createElement("p");p.textContent=c.element+" · "+c.role+" · "+(c.series||"");
   const skills=document.createElement("p");skills.className="recommended-skills";skills.textContent="Habilidades posibles: "+(roleAbilities[c.role]||[]).join(" · ");
   const tag=document.createElement("span");tag.className="priority-tag";tag.textContent=(c.iconic?"Iconic":"No Iconic")+" · "+(missingRoles.includes(c.role)?"Rol pendiente":"Alternativa para desarrollar");
-  body.append(title,p,skills,tag);card.append(img,body);grid.append(card);
+  body.append(title,p,skills,tag);card.append(imageBox,body);grid.append(card);
  });
  if(!ranked.length){const p=document.createElement("p");p.className="empty-state";p.textContent="No hay cartas pendientes con estos filtros.";grid.append(p)}
  $("recommendationPageInfo").textContent="Página "+recommendationPage+" de "+totalPages+" · "+ranked.length+" cartas";$("recommendationPrev").disabled=recommendationPage<=1;$("recommendationNext").disabled=recommendationPage>=totalPages;
