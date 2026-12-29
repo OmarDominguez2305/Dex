@@ -42,6 +42,8 @@ async function saveCardCollection(card){
  record.owned=$("collectionOwned").checked;
  record.level=Math.max(1,Number($("collectionLevel").value)||1);
  record.rank=$("collectionRank").value.trim();
+ record.rarity=$("collectionRarity").value;
+ record.awakening=Number($("collectionAwakening").value)||0;
  record.notes=$("collectionNotes").value.trim();
  record.ability=$("collectionAbility").value;
  record.updatedAt=new Date().toISOString();
@@ -51,7 +53,7 @@ async function saveCardCollection(card){
   const client=window.dexSupabase;
   const {data,error}=await client.auth.getSession(); if(error)throw error;
   if(!data.session)throw new Error("Inicia sesión para sincronizar.");
-  const {error:writeError}=await client.from("card_collection").upsert({user_id:data.session.user.id,luvi_id:id,owned:record.owned,level:record.level,rank:record.rank||null,team_ids:Array.isArray(record.team_ids)?record.team_ids:[],notes:record.notes||null,updated_at:record.updatedAt},{onConflict:"user_id,luvi_id"});
+  const {error:writeError}=await client.from("card_collection").upsert({user_id:data.session.user.id,luvi_id:id,owned:record.owned,level:record.level,rank:record.rank||null,rarity:record.rarity||null,awakening:Number(record.awakening)||0,ability:record.ability||null,team_ids:Array.isArray(record.team_ids)?record.team_ids:[],notes:record.notes||null,updated_at:record.updatedAt},{onConflict:"user_id,luvi_id"});
   if(writeError)throw writeError;
   if(previous.updatedAt&&(Number(previous.level)!==record.level||String(previous.rank||"")!==record.rank)){
    const {error:historyError}=await client.from("collection_history").insert({user_id:data.session.user.id,luvi_id:id,old_level:Number(previous.level)||1,new_level:record.level,old_rank:previous.rank||null,new_rank:record.rank||null});
@@ -90,9 +92,9 @@ async function loadCloudCollection(){
  try{
   const client=window.dexSupabase; const {data,error}=await client.auth.getSession(); if(error||!data.session)return;
   const {data:rows,error:readError}=await client.from("card_collection").select("*").eq("user_id",data.session.user.id); if(readError)throw readError;
-  (rows||[]).forEach(row=>{const local=collection[row.luvi_id];const cloudTime=Date.parse(row.updated_at||0)||0;const localTime=Date.parse(local?.updatedAt||0)||0;if(!local||cloudTime>localTime)collection[row.luvi_id]={owned:!!row.owned,level:Number(row.level)||1,rank:row.rank||"",notes:row.notes||"",team_ids:row.team_ids||[],updatedAt:row.updated_at};});
+  (rows||[]).forEach(row=>{const local=collection[row.luvi_id];const cloudTime=Date.parse(row.updated_at||0)||0;const localTime=Date.parse(local?.updatedAt||0)||0;if(!local||cloudTime>localTime)collection[row.luvi_id]={owned:!!row.owned,level:Number(row.level)||1,rank:row.rank||"",rarity:row.rarity||"",awakening:Number(row.awakening)||0,ability:row.ability||"",notes:row.notes||"",team_ids:row.team_ids||[],updatedAt:row.updated_at};});
   saveCollectionLocal();
-  const localRows=Object.entries(collection).map(([id,v])=>({user_id:data.session.user.id,luvi_id:id,owned:!!v.owned,level:Number(v.level)||1,rank:v.rank||null,team_ids:v.team_ids||[],notes:v.notes||null,updated_at:v.updatedAt||new Date().toISOString()}));
+  const localRows=Object.entries(collection).map(([id,v])=>({user_id:data.session.user.id,luvi_id:id,owned:!!v.owned,level:Number(v.level)||1,rank:v.rank||null,rarity:v.rarity||null,awakening:Number(v.awakening)||0,ability:v.ability||null,team_ids:v.team_ids||[],notes:v.notes||null,updated_at:v.updatedAt||new Date().toISOString()}));
   if(localRows.length){const {error:writeError}=await client.from("card_collection").upsert(localRows,{onConflict:"user_id,luvi_id"});if(writeError)throw writeError;}
  }catch(error){console.error("DEX collection sync:",error);}
 }
@@ -578,8 +580,12 @@ function createPreview(){
                   <h3 style="margin:0 0 12px">Mi colección</h3>
                   <label style="display:flex;gap:10px;align-items:center;margin:10px 0"><input id="collectionOwned" type="checkbox"> Tengo esta carta</label>
                   <label style="display:block;margin:12px 0">Habilidad obtenida<select id="collectionAbility" disabled style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:10px;background:#09090b;color:#fff;border:1px solid #393338;border-radius:8px"><option value="">Primero marca que tienes la carta</option></select></label>
-                  <label style="display:block;margin:10px 0">Nivel<input id="collectionLevel" type="number" min="1" max="999" value="1" style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px"></label>
-                  <label style="display:block;margin:10px 0">Rango<input id="collectionRank" type="text" maxlength="30" placeholder="Ej. S, A, B..." style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px"></label>
+                  <div class="collection-fields">
+                    <label>Rareza<select id="collectionRarity"><option value="">Selecciona rareza</option><option value="EX">EX</option><option value="S">S</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></label>
+                    <label>Awaken<select id="collectionAwakening"><option value="0">A0 · Sin despertar</option><option value="1">A1</option><option value="2">A2</option><option value="3">A3</option><option value="4">A4</option><option value="5">A5</option><option value="6">A6</option></select></label>
+                    <label>Nivel<input id="collectionLevel" type="number" min="1" max="999" value="1"></label>
+                    <label>Rango / clasificación<input id="collectionRank" type="text" maxlength="30" placeholder="Opcional"></label>
+                  </div>
                   <label style="display:block;margin:10px 0">Notas<textarea id="collectionNotes" maxlength="500" rows="2" placeholder="Notas personales..." style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px"></textarea></label>
                   <button id="saveCollection" type="button" style="padding:10px 16px;border:0;border-radius:8px;background:#7d303b;color:white;font-weight:700">Guardar carta</button>
                   <small id="collectionStatus" style="display:block;margin-top:9px;color:#aaa" aria-live="polite"></small>
@@ -683,6 +689,8 @@ function openPreview(card){
     $("collectionOwned").onchange=()=>{abilitySelect.disabled=!$("collectionOwned").checked;if(!$("collectionOwned").checked)abilitySelect.value="";};
     $("collectionLevel").value=String(saved.level||1);
     $("collectionRank").value=saved.rank||"";
+    $("collectionRarity").value=saved.rarity||"";
+    $("collectionAwakening").value=String(saved.awakening||0);
     $("collectionNotes").value=saved.notes||"";
     $("collectionAbility").value=saved.ability||"";
     $("collectionStatus").textContent=saved.updatedAt?"Registro cargado.":"Aún no has registrado esta carta.";
