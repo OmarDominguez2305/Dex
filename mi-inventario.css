@@ -42,3 +42,9 @@
 .ability-role-group li{display:grid;gap:2px;font-size:12px}
 .ability-role-group li span{color:var(--muted);font-size:11px}
 @media(max-width:520px){.recommendation-filters{grid-template-columns:1fr}}
+
+.recommendation-pagination{display:flex;align-items:center;justify-content:center;gap:14px;margin:18px 0 8px}
+.recommendation-pagination button{padding:10px 14px;border:1px solid #68404a;border-radius:9px;background:#241317;color:#f5dfe2;font:inherit}
+.recommendation-pagination button:disabled{opacity:.35;cursor:not-allowed}
+#recommendationPageInfo{color:#cdbfc2;font-size:12px;text-align:center}
+.recommendation-card img.image-unavailable{display:grid;place-items:center;flex:0 0 68px;width:68px;height:90px;object-fit:contain;padding:6px;background:linear-gradient(145deg,#21171a,#0b090a);border:1px dashed #62404a;color:#bda9ad;font-size:10px;text-align:center}
