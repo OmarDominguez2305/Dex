@@ -582,7 +582,7 @@ function createPreview(){
                   <label style="display:block;margin:12px 0">Habilidad obtenida<select id="collectionAbility" disabled style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:10px;background:#09090b;color:#fff;border:1px solid #393338;border-radius:8px"><option value="">Primero marca que tienes la carta</option></select></label>
                   <div class="collection-fields">
                     <label>Rareza<select id="collectionRarity"><option value="">Selecciona rareza</option><option value="EX">EX</option><option value="S">S</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></label>
-                    <label>Awaken<select id="collectionAwakening"><option value="0">A0 · Sin despertar</option><option value="1">A1</option><option value="2">A2</option><option value="3">A3</option><option value="4">A4</option><option value="5">A5</option><option value="6">A6</option></select></label>
+                    <label>Awaken<select id="collectionAwakening"><option value="0">A0 · Sin despertar</option><option value="1">A1</option><option value="2">A2</option><option value="3">A3</option><option value="4">A4</option><option value="5">A5</option></select></label>
                     <label>Nivel<input id="collectionLevel" type="number" min="1" max="999" value="1"></label>
                     <label>Rango / clasificación<input id="collectionRank" type="text" maxlength="30" placeholder="Opcional"></label>
                   </div>
