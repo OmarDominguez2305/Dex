@@ -22,13 +22,40 @@ const record=c=>collection[id(c)]||{owned:false,ability:""};
 const elements=[...new Set(all.map(c=>c.element).filter(Boolean))].sort();
 const roles=[...new Set(all.map(c=>c.role).filter(Boolean))].sort();
 function fill(select,values){values.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;select.append(o)})}
-fill($("elementFilter"),elements);fill($("roleFilter"),roles);fill($("priorityElement"),elements);
+fill($("elementFilter"),elements);fill($("roleFilter"),roles);fill($("priorityElement"),elements);fill($("priorityRole"),roles);
 function makeCard(c,owned){const a=document.createElement("article");a.className="inventory-card";const img=document.createElement("img");img.src=c.image||"";img.alt=c.name;img.loading="lazy";const copy=document.createElement("div");copy.className="card-copy";const name=document.createElement("strong");name.textContent=c.name;const meta=document.createElement("span");meta.className="card-meta";meta.textContent=[c.element,c.role,c.series].filter(Boolean).join(" · ")+(c.iconic?" · Iconic":"");copy.append(name,meta);const r=record(c);const chip=document.createElement("span");chip.className="ability-chip"+(!r.ability?" ability-missing":"");chip.textContent=r.ability?"✦ "+r.ability:"Habilidad aún no seleccionada";copy.append(chip);const stats=document.createElement("small");stats.className="inventory-stats";stats.textContent=[r.rarity||"Rareza sin registrar","A"+(Number(r.awakening)||0),"Nv. "+(Number(r.level)||1)].join(" · ");copy.append(stats);a.append(img,copy);a.addEventListener("click",()=>openDetails(c));return a}
 function openDetails(c){const r=record(c),modal=document.createElement("div");modal.className="inventory-detail";const panel=document.createElement("section");panel.className="inventory-detail-panel";const close=document.createElement("button");close.type="button";close.className="detail-close";close.textContent="×";close.setAttribute("aria-label","Cerrar detalles");close.onclick=()=>modal.remove();const img=document.createElement("img");img.src=c.image||"";img.alt=c.name;const title=document.createElement("h2");title.textContent=c.name;const meta=document.createElement("p");meta.textContent=[c.element,c.role,c.series].filter(Boolean).join(" · ");const stats=document.createElement("div");stats.className="detail-stats";stats.textContent="Rareza: "+(r.rarity||"Sin registrar")+" · Awaken: A"+(Number(r.awakening)||0)+" · Nivel: "+(Number(r.level)||1);const ability=document.createElement("p");ability.className="detail-ability";ability.textContent="Habilidad obtenida: "+(r.ability||"Sin seleccionar");const edit=document.createElement("a");edit.href="cartas/cartas.html";edit.className="detail-edit";edit.textContent="Editar registro en Cards";panel.append(close,img,title,meta,stats,ability,edit);modal.append(panel);modal.addEventListener("click",e=>{if(e.target===modal)modal.remove()});document.body.append(modal)}
 function renderOwned(){const q=$("searchCards").value.trim().toLocaleLowerCase("es"),el=$("elementFilter").value,role=$("roleFilter").value;active=all.filter(c=>record(c).owned&&(!q||c.name.toLocaleLowerCase("es").includes(q))&&(el==="all"||c.element===el)&&(role==="all"||c.role===role));$("ownedCount").textContent=active.length;$("inventorySummary").textContent=active.length+" cartas coinciden con los filtros.";const grid=$("ownedGrid");grid.replaceChildren();active.forEach(c=>grid.append(makeCard(c,true)));$("emptyState").hidden=active.length>0}
-function renderRecommendations(){const element=$("priorityElement").value;const candidates=all.filter(c=>element==="all"||c.element===element);const owned=candidates.filter(c=>record(c).owned);const missingRoles=roles.filter(r=>!owned.some(c=>c.role===r));const ranked=candidates.filter(c=>!record(c).owned).sort((a,b)=>Number(!!b.iconic)-Number(!!a.iconic)||Number(missingRoles.includes(b.role))-Number(missingRoles.includes(a.role))||a.name.localeCompare(b.name));$("recommendationSummary").textContent=element==="all"?"Vista general: se destacan Iconic y roles que aún no aparecen en tus cartas registradas.":element+": tienes "+owned.length+" carta(s) registrada(s); roles pendientes: "+(missingRoles.length?missingRoles.join(", "):"ninguno")+".";
-const grid=$("recommendationGrid");grid.replaceChildren();ranked.slice(0,12).forEach((c,i)=>{const card=document.createElement("article");card.className="recommendation-card";const img=document.createElement("img");img.src=c.image||"";img.alt=c.name;const body=document.createElement("div");const title=document.createElement("strong");title.textContent=c.name;const p=document.createElement("p");p.textContent=c.role+" · "+(roleAbilities[c.role]||[]).join(", ");const tag=document.createElement("span");tag.className="priority-tag";tag.textContent=c.iconic?"Iconic · prioridad sugerida":missingRoles.includes(c.role)?"Cubre rol pendiente":"Alternativa del elemento";body.append(title,p,tag);card.append(img,body);grid.append(card)});if(!ranked.length){const p=document.createElement("p");p.className="empty-state";p.textContent="No hay más cartas sin registrar para este elemento.";grid.append(p)}}
-["searchCards","elementFilter","roleFilter"].forEach(k=>$(k).addEventListener(k==="searchCards"?"input":"change",renderOwned));$("priorityElement").addEventListener("change",renderRecommendations);
+function renderRecommendations(){
+ const element=$("priorityElement").value,role=$("priorityRole").value;
+ const candidates=all.filter(c=>(element==="all"||c.element===element)&&(role==="all"||c.role===role));
+ const owned=candidates.filter(c=>record(c).owned);
+ const missingRoles=roles.filter(r=>!owned.some(c=>c.role===r));
+ const ranked=candidates.filter(c=>!record(c).owned).sort((a,b)=>Number(missingRoles.includes(b.role))-Number(missingRoles.includes(a.role))||Number(!!b.iconic)-Number(!!a.iconic)||a.name.localeCompare(b.name));
+ $("recommendationSummary").textContent=candidates.length+" cartas en el catálogo · "+ranked.length+" sin registrar · "+owned.length+" registradas. "+(role==="all"?"Todos los roles": "Rol: "+role)+". Se incluyen cartas Iconic y no Iconic.";
+ const grid=$("recommendationGrid");grid.replaceChildren();
+ ranked.forEach(c=>{
+  const card=document.createElement("article");card.className="recommendation-card";
+  const img=document.createElement("img");img.src=c.image||"";img.alt=c.name;img.loading="lazy";
+  const body=document.createElement("div");const title=document.createElement("strong");title.textContent=c.name;
+  const p=document.createElement("p");p.textContent=c.element+" · "+c.role+" · "+(c.series||"");
+  const skills=document.createElement("p");skills.className="recommended-skills";skills.textContent="Habilidades posibles: "+(roleAbilities[c.role]||[]).join(" · ");
+  const tag=document.createElement("span");tag.className="priority-tag";tag.textContent=(c.iconic?"Iconic":"No Iconic")+" · "+(missingRoles.includes(c.role)?"Rol pendiente":"Alternativa para desarrollar");
+  body.append(title,p,skills,tag);card.append(img,body);grid.append(card);
+ });
+ if(!ranked.length){const p=document.createElement("p");p.className="empty-state";p.textContent="No hay cartas pendientes con estos filtros.";grid.append(p)}
+ const skillGrid=$("abilityRecommendationGrid");skillGrid.replaceChildren();
+ const selectedRoles=role==="all"?roles:[role];
+ selectedRoles.forEach(r=>{
+  const section=document.createElement("div");section.className="ability-role-group";
+  const heading=document.createElement("h4");heading.textContent=r;
+  const list=document.createElement("ul");
+  (roleAbilities[r]||[]).forEach(name=>{const item=document.createElement("li");const strong=document.createElement("strong");strong.textContent=name;const desc=document.createElement("span");desc.textContent=abilityInfo[name]||"Habilidad de "+r;item.append(strong,desc);list.append(item)});
+  section.append(heading,list);skillGrid.append(section);
+ });
+ $("abilityRecommendationSummary").textContent=role==="all"?"Habilidades sugeridas para todos los roles. Elige un rol para centrar las recomendaciones.":"Habilidades sugeridas para "+role+".";
+}
+["searchCards","elementFilter","roleFilter"].forEach(k=>$(k).addEventListener(k==="searchCards"?"input":"change",renderOwned));$("priorityElement").addEventListener("change",renderRecommendations);$("priorityRole").addEventListener("change",renderRecommendations);
 async function hydrate(){
  const client=window.dexSupabase;
  if(!client){$("inventorySummary").textContent="No se pudo conectar con Supabase.";return}
