@@ -81,7 +81,7 @@ body:has(.ability-detail:target) .ability-details{margin-top:0}
 </section>
 <section id="roles" class="roles-container">
 <a class="role-card" href="#role-frontline"><div class="role-icon">🛡️</div><div class="role-info"><h2>Frontline</h2><p>Rol tanque resistente con herramientas para proteger a los aliados.</p><span class="first-strike">⚡ Puntuación de Primer Golpe: <strong>1</strong></span></div><span class="ability-list-arrow">›</span></a><a class="role-card" href="#role-support"><div class="role-icon">💚</div><div class="role-info"><h2>Support</h2><p>Rol de utilidad centrado en curaciones, mejoras y mantener estable al equipo.</p><span class="first-strike">⚡ Puntuación de Primer Golpe: <strong>2</strong></span></div><span class="ability-list-arrow">›</span></a><a class="role-card" href="#role-mastermind"><div class="role-icon">🧠</div><div class="role-info"><h2>Mastermind</h2><p>Rol táctico equilibrado centrado en control, interrupción y presión sobre todo el equipo.</p><span class="first-strike">⚡ Puntuación de Primer Golpe: <strong>3</strong></span></div><span class="ability-list-arrow">›</span></a><a class="role-card" href="#role-duelist"><div class="role-icon">⚔️</div><div class="role-info"><h2>Duelist</h2><p>Rol agresivo especializado en infligir grandes cantidades de daño.</p><span class="first-strike">⚡ Puntuación de Primer Golpe: <strong>4</strong></span></div><span class="ability-list-arrow">›</span></a><a class="role-card" href="#role-phantom"><div class="role-icon">👻</div><div class="role-info"><h2>Phantom</h2><p>Rol rápido y evasivo de ataques explosivos que favorece esquivar y atacar primero.</p><span class="first-strike">⚡ Puntuación de Primer Golpe: <strong>5</strong></span></div><span class="ability-list-arrow">›</span></a>
-</section>
+<a class="role-card" href="#role-raid"><div class="role-icon">⚔️</div><div class="role-info"><h2>Especiales de Raid</h2><p>Habilidades especiales utilizadas en Raid Master.</p></div><span class="ability-list-arrow">›</span></a></section>
 <section id="role-frontline" class="role-view" aria-labelledby="role-title-frontline">
   <a class="inner-back" href="#roles">← Todos los roles</a>
   <div class="role-heading">
@@ -1222,6 +1222,22 @@ body:has(.ability-detail:target) .ability-details{margin-top:0}
 </details>
 </article></div>
  </section>
+<section id="role-raid" class="role-view" aria-labelledby="role-title-raid">
+<a class="inner-back" href="#roles">← Todos los roles</a>
+<div class="role-heading"><div class="role-heading-icon">⚔️</div><div><h2 id="role-title-raid">Especiales de Raid</h2><p>Habilidades especiales para encuentros de Raid Master.</p></div></div>
+<div class="ability-list">
+<a class="ability-list-card" href="#ability-raid-aftershock"><span class="ability-list-icon">💥</span><span class="ability-list-info"><strong>Aftershock</strong><small>Control · Aturdimiento</small></span><span class="ability-list-arrow">›</span></a>
+<a class="ability-list-card" href="#ability-raid-sanctuary"><span class="ability-list-icon">🛡️</span><span class="ability-list-info"><strong>Divine Sanctuary</strong><small>Protección · Anti-control</small></span><span class="ability-list-arrow">›</span></a>
+</div>
+<div class="ability-details">
+<article class="ability-card ability-detail" id="ability-raid-aftershock"><a class="inner-back" href="#role-raid">← Especiales de Raid</a><div class="ability-header"><div class="ability-icon">💥</div><div><h2>Aftershock</h2><span class="ability-type">Control · Aturdimiento</span></div></div>
+<p class="ability-description">Se activa en los turnos 3 y 6. No puede ser esquivada y aturde al objetivo.</p>
+<div class="scaling"><div class="scaling-block"><h3>Mítico · A0</h3><p>Aturde durante <strong>1 turno</strong>.</p></div><div class="scaling-block"><h3>Mítico · A5</h3><p>Aturde durante <strong>2 turnos</strong>.</p></div></div></article>
+<article class="ability-card ability-detail" id="ability-raid-sanctuary"><a class="inner-back" href="#role-raid">← Especiales de Raid</a><div class="ability-header"><div class="ability-icon">🛡️</div><div><h2>Divine Sanctuary</h2><span class="ability-type">Protección · Anti-control</span></div></div>
+<p class="ability-description">Protege a los aliados contra efectos de <strong>stun</strong> y <strong>silence</strong>.</p>
+<div class="scaling"><div class="scaling-block"><h3>Mítico · A0</h3><p>Bloquea <strong>1 efecto por aliado</strong>.</p></div><div class="scaling-block"><h3>Mítico · A5</h3><p>Bloquea <strong>3 efectos por aliado</strong>.</p></div></div></article>
+</div></section>
+
 </main>
 <script src="team/cards.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
