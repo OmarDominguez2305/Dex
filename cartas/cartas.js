@@ -120,20 +120,23 @@ const abilities = {
         ["🛡️","Opening Guard","Reduce el daño recibido durante los primeros turnos."],
         ["❤️","Last Stand","Al llegar a 0 PS, recupera vida y reduce el siguiente daño."],
         ["⚔️","Provoke","Provoca a todos los enemigos durante 2 turnos."],
-        ["🪽","Guardian Angel","Recibe un golpe letal destinado a un aliado."]
+        ["🪽","Guardian Angel","Recibe un golpe letal destinado a un aliado."],
+        ["💥","Aftershock","En los turnos 3 y 6, ataca al enemigo con mayor ATQ; no puede esquivarse y lo aturde. En A0 lo aturde 1 turno y en A5, 2 turnos. Al morir, aturde a todos los enemigos 1 turno."]
     ],
 
     Support: [
         ["💚","Mending Light","Restaura los PS del equipo periódicamente."],
         ["📯","War Chant","Aumenta el ATQ de todos los aliados."],
-        ["✨","Remembrance","Cuando muere un aliado, cura a los demás."]
+        ["✨","Remembrance","Cuando muere un aliado, cura a los demás."],
+        ["🛡️","Divine Sanctuary","Al iniciar la batalla, protege a todos los aliados contra stun y silence. Común/Exótico: 1 efecto; Legendario y Mítico A0: 2; Mítico A5: 3. Cada carga bloquea el efecto para todo el equipo."]
     ],
 
     Mastermind: [
         ["♟️","Checkmate","Inflige más daño contra enemigos con poca vida."],
         ["🧠","Mind Games","Puede confundir al enemigo y reducir su daño."],
         ["🔇","Blackmail","Puede silenciar al enemigo cuando intenta usar una habilidad."],
-        ["♟️","Pieces in Play","Mientras estés vivo, aumenta el daño de los aliados."]
+        ["♟️","Pieces in Play","Mientras estés vivo, aumenta el daño de los aliados."],
+        ["🐐","Scapegoat","En el turno 8 marca al aliado con más PS máximos; en el turno 9 lo sacrifica para infligir daño verdadero imbloqueable a todos los enemigos. El daño escala de 15% a 35% según rareza y despertar."]
     ],
 
     Duelist: [
