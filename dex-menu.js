@@ -10,7 +10,8 @@
     menu.className = "dex-menu";
 
     const sections = [
-        ["cartas","🃏","Cartas","cartas/cartas.html"],
+        ["cartas","🃏","Cards · Catálogo","cartas/cartas.html"],
+        ["inventario","🎒","Mi inventario","mi-inventario.html"],
         ["elementos","⚡","Elementos","elementos.html"],
         ["habilidades","✨","Habilidades","habilidades.html"],
         ["raids","⚔️","Raids","raids/raids.html"],
@@ -25,6 +26,7 @@
     let current = "";
 
     if(path.includes("/cartas/")) current = "cartas";
+    else if(path.includes("mi-inventario.html")) current = "inventario";
     else if(path.includes("/raids/")) current = "raids";
     else if(path.includes("/team/")) current = "team";
     else if(path.includes("/evolve/")) current = "evolve";
