@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>DEX · Planificación de Raid</title>
+<link rel="stylesheet" href="planificacion.css">
+<link rel="stylesheet" href="dex-menu.css">
+</head>
+<body>
+<header class="top-bar">
+  <button id="backButton" class="back-button" type="button" aria-label="Volver">←</button>
+  <button id="dexMenuButton" class="logo-button" type="button" aria-label="Abrir menú de DEX">
+    <img src="assets/dex-logo.png" alt="DEX"><span class="logo-arrow">⌄</span>
+  </button>
+</header>
+<main class="main-content">
+  <section class="page-heading">
+    <div class="heading-icon">🧭</div>
+    <div><p class="eyebrow">RAID MASTER</p><h1>Planificación</h1><p>Prepara tu equipo según el elemento y las habilidades del jefe.</p></div>
+  </section>
+
+  <section class="planner-step">
+    <span class="step-number">01</span>
+    <div class="step-copy"><h2>¿Qué elemento quieres atacar?</h2><p>Selecciona el elemento del jefe enemigo.</p></div>
+    <label for="targetElement">Elemento del jefe</label>
+    <select id="targetElement"><option value="">Selecciona un elemento</option></select>
+  </section>
+
+  <section class="planner-step" id="attackStep">
+    <span class="step-number">02</span>
+    <div class="step-copy"><h2>¿Con qué elemento vas a atacar?</h2><p id="attackHint">Primero selecciona el elemento del jefe.</p></div>
+    <div id="attackOptions" class="element-options"><p class="empty-note">Aquí aparecerán los elementos recomendados.</p></div>
+    <label for="attackElement">Elemento de tus cartas</label>
+    <select id="attackElement" disabled><option value="">Selecciona el elemento de ataque</option></select>
+  </section>
+
+  <section class="planner-step">
+    <span class="step-number">03</span>
+    <div class="step-copy"><h2>¿Qué habilidad tiene el jefe?</h2><p>Selecciona la habilidad enemiga para ver la estrategia.</p></div>
+    <label for="bossAbility">Habilidad del jefe</label>
+    <select id="bossAbility"><option value="">Selecciona una habilidad</option></select>
+    <div id="strategy" class="strategy-result"><p class="empty-note">La recomendación aparecerá aquí.</p></div>
+  </section>
+
+  <section class="cards-section" id="cardsSection">
+    <div class="section-heading"><div><p class="eyebrow">CONSTRUYE TU EQUIPO</p><h2>Cartas recomendadas</h2><p id="cardsSummary">Selecciona un elemento de ataque para ver sus cartas.</p></div><span id="cardCount" class="count-pill">0 cartas</span></div>
+    <div id="roleGroups" class="role-groups"><p class="empty-note">Tus cartas aparecerán separadas por rol.</p></div>
+  </section>
+  <p class="planner-footnote">Las estrategias se calculan con las habilidades y escalados máximos que compartiste. Las cartas se cargan desde el catálogo oficial de DEX; la selección no modifica tu inventario.</p>
+</main>
+<script src="team/cards.js"></script>
+<script src="planificacion.js"></script>
+<script src="dex-menu.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js"></script>
+<script src="dex-auth-guard.js"></script>
+<script src="dex-data-sync.js"></script>
+</body>
+</html>
