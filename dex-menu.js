@@ -13,6 +13,7 @@
         ["cartas","🃏","Cards · Catálogo","cartas/cartas.html"],
         ["inventario","🎒","Mi inventario","mi-inventario.html"],
         ["elementos","⚡","Elementos","elementos.html"],
+        ["planificacion","🧭","Planificación","planificacion.html"],
         ["habilidades","✨","Habilidades","habilidades.html"],
         ["raids","⚔️","Raids","raids/raids.html"],
         ["team","👥","Team","team/team.html"],
@@ -31,6 +32,7 @@
     else if(path.includes("/team/")) current = "team";
     else if(path.includes("/evolve/")) current = "evolve";
     else if(path.includes("/ayuda/")) current = "ayuda";
+    else if(path.includes("planificacion.html")) current = "planificacion";
     else if(path.includes("elementos.html")) current = "elementos";
     else if(path.includes("habilidades.html")) current = "habilidades";
 
