@@ -1,0 +1,40 @@
+:root{--bg:#080808;--surface:#120b0d;--surface2:#190f12;--border:#382026;--red:#c92735;--text:#f4f1f2;--muted:#a59b9e;--gold:#e5b85c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+.top-bar{height:60px;display:flex;align-items:center;padding:0 20px;border-bottom:1px solid #211619;gap:14px}
+.back-button{width:40px;height:40px;border:0;border-radius:10px;background:#171113;color:white;font-size:25px;cursor:pointer}
+.logo-button{display:flex;align-items:center;gap:8px;background:none;border:0;color:white;cursor:pointer}
+.logo-button img{height:38px;max-width:100px;object-fit:contain}.logo-arrow{color:#aaa}
+.main-content{width:min(1120px,100%);margin:auto;padding:34px 24px 70px}
+.page-heading{display:flex;align-items:center;gap:17px;margin-bottom:28px}
+.heading-icon{width:62px;height:62px;display:grid;place-items:center;border:1px solid var(--border);border-radius:17px;background:var(--surface);font-size:29px}
+.eyebrow{font-size:10px;letter-spacing:2px;color:#d66c77;font-weight:700;margin-bottom:6px}
+.page-heading h1{font-size:30px;margin-bottom:5px}.page-heading p:last-child{color:var(--muted);font-size:14px}
+.planner-step{position:relative;background:linear-gradient(145deg,#160d10,#100a0c);border:1px solid var(--border);border-radius:17px;padding:23px 23px 21px;margin:15px 0;overflow:hidden}
+.step-number{position:absolute;right:20px;top:17px;color:#62343b;font-size:28px;font-weight:800}
+.step-copy{margin-bottom:18px;padding-right:45px}.step-copy h2{font-size:19px;margin-bottom:6px}.step-copy p,.section-heading p{color:var(--muted);font-size:13px;line-height:1.5}
+label{display:block;color:#c9bec1;font-size:12px;margin:17px 0 7px}
+select{width:100%;min-height:48px;background:#0b090a;color:#f5f2f3;border:1px solid #4a2a30;border-radius:10px;padding:0 13px;font-size:14px}
+select:disabled{opacity:.5}
+.element-options{display:flex;flex-wrap:wrap;gap:9px}
+.element-chip{border:1px solid #4a2a30;background:#0c090a;color:#ddd;border-radius:12px;padding:10px 13px;cursor:pointer;font-size:13px}
+.element-chip.active{background:#472027;border-color:#d14b5a;color:white}
+.empty-note{color:var(--muted);font-size:13px;padding:12px 0}
+.strategy-result{margin-top:16px}.strategy-card{border:1px solid #563039;background:#0d090a;border-radius:13px;padding:17px;margin-top:12px}
+.strategy-card h3{font-size:18px;margin-bottom:8px}.strategy-card .intro{color:#d6c9cc;font-size:13px;line-height:1.55;margin-bottom:13px}
+.recommendation-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.recommendation{border:1px solid #382329;border-radius:10px;padding:11px;background:#151012}
+.recommendation strong{display:block;font-size:13px;margin-bottom:4px}.recommendation span{color:#d78c95;font-size:11px}.recommendation p{font-size:12px;line-height:1.45;color:#b8afb1;margin-top:5px}
+.strategy-note{margin-top:13px;border-left:3px solid #b98245;padding:9px 12px;background:#1a1310;color:#d5c3aa;font-size:12px;line-height:1.5}
+.alternatives{margin-top:13px}.alternatives h4{font-size:13px;margin-bottom:7px}.alternatives ul{padding-left:18px;color:#c3b9bc;font-size:12px;line-height:1.65}
+.cards-section{margin-top:28px}.section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:15px}.section-heading h2{font-size:23px;margin-bottom:5px}
+.count-pill{white-space:nowrap;border:1px solid #543039;border-radius:20px;padding:7px 11px;color:#e3b0b6;font-size:12px}
+.role-group{margin:18px 0}.role-title{font-size:17px;margin-bottom:10px;display:flex;align-items:center;gap:8px}.role-title small{font-size:11px;color:var(--muted);font-weight:400}
+.card-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dex-card{min-width:0;border:1px solid #352027;border-radius:12px;overflow:hidden;background:#130d0f}
+.dex-card img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#21171a}
+.dex-card .card-info{padding:9px}.dex-card h4{font-size:12px;line-height:1.3;margin-bottom:4px}.dex-card p{font-size:10px;color:var(--muted);line-height:1.4}
+.card-badge{display:inline-block;margin-top:6px;color:#e2bd72;font-size:9px}
+.more-cards{margin-top:10px;background:#211316;border:1px solid #60313a;border-radius:8px;color:#f3dfe2;padding:9px 13px;font-size:12px;cursor:pointer}
+.planner-footnote{margin-top:25px;color:#81777a;font-size:11px;line-height:1.6}
+@media(max-width:700px){.main-content{padding:24px 15px 50px}.planner-step{padding:19px 16px}.recommendation-list{grid-template-columns:1fr}.card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.page-heading h1{font-size:26px}.heading-icon{width:53px;height:53px}.section-heading h2{font-size:20px}}
